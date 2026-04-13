@@ -1,0 +1,28 @@
+﻿@model List<PazaryeriEntegrasyon.WebApplication.Models.Brand>
+
+
+<select class="form-control" style="width:90%" name="brandSelect">
+    @if (ViewBag.PreSelectedValue != null)
+    {
+        <option selected>Marka Seçiniz</option>
+    }
+    else
+    {
+        <option disabled selected>Marka Seçiniz</option>
+    }
+    @foreach (var item in Model)
+    {
+        if (ViewBag.PreSelectedValue != null && ViewBag.PreSelectedValue == item.Id)
+        {
+            <option selected value="@item.Id">
+                @item.Name
+            </option>
+        }
+        else
+        {
+            <option value="@item.Id">
+                @item.Name
+            </option>
+        }
+    }
+</select>

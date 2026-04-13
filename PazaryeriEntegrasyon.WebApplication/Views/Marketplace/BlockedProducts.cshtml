@@ -1,0 +1,97 @@
+﻿@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+@model IPagedList<PazaryeriEntegrasyon.WebApplication.Models.Product>
+
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Pasif Ürünler</h3>
+        <div class="float-right">
+            <div class="input-group input-group-sm">
+                <form asp-controller="Marketplace" asp-action="BlockProduct" method="post">
+                    <div class="input-group input-group-sm">
+                        <input type="text" class="form-control" placeholder="ara..." id="searchTxtBox" value="@ViewBag.Search" name="search" />
+                        <span class="input-group-append">
+                            <button type="submit" class="btn btn-info btn-flat">Ara</button>
+                        </span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- /.card-header -->
+    <div class="card-body">
+        <div id="tableWrapper" class="dataTables_wrapper dt-bootstrap4">
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                </div>
+                <div class="col-sm-12 col-md-6">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <table class="table table-bordered table-hover" role="grid">
+                        <thead>
+                            <tr role="row">
+                                <th>SKU</th>
+                                <th>İsim</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in Model)
+                            {
+                                <tr mapping-id="@product.Id">
+                                    <td>@product.SKU</td>
+                                    <td>@product.Name</td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <form asp-action="UnBlock" asp-controller="Marketplace" asp-route-entityId="@product.Id" asp-route-type="@PazaryeriEntegrasyon.WebApplication.Data.Constants.PassiveEntityType.PRODUCT">
+                                                <button type="submit" class="btn btn-success" onclick="blockUI()">
+                                                    <i class="fas fa-clipboard-check"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        @Html.PagedListPager((IPagedList)Model, page => Url.Action("BlockedProduct", "Marketplace", new { pageNumber = page }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+    </div>
+    <!-- /.card-body -->
+</div>
+
+
+@section Scripts{
+
+    <script src="~/js/jquery.blockUI.js"></script>
+
+    <script type="text/javascript">
+        function blockUI() {
+            $.blockUI({
+                baseZ: 9000,
+                message: '<h1  style="color:black;"><img src="/img/loader.gif" /> <br/>İşleminiz gerçekleştiriliyor.</h1>',
+                css: {
+                    border: 'none',
+                    padding: '15px',
+                    backgroundColor: '#fff',
+                    '-webkit-border-radius': '10px',
+                    '-moz-border-radius': '10px',
+                    opacity: 1,
+                    color: '#fff',
+                }
+            });
+        }
+    </script>
+}

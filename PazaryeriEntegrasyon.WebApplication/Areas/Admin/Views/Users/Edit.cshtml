@@ -1,0 +1,102 @@
+﻿@model PazaryeriEntegrasyon.WebApplication.Areas.Admin.DTO.RegisteredUserDTO
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<PazaryeriEntegrasyon.WebApplication.Areas.Identity.ApplicationUser> userManager
+@inject RoleManager<PazaryeriEntegrasyon.WebApplication.Areas.Identity.ApplicationRole> roleManager
+
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Kayıtlı Kullanıcı Bilgileri</h3>
+    </div>
+        <div class="card-body">
+            <div class="form-group">
+                <label for="exampleInputEmail1">Email</label>
+                <input type="email" id="email" class="form-control" value="@Model.User.Email" disabled>
+            </div>
+            <div class="form-group">
+                <label>Yeni Şifre</label>
+                <input type="password" id="password" class="form-control" placeholder="Şifre" name="password">
+            </div>
+            <div class="form-group">
+                <label>Yeni Şifre Tekrar</label>
+                <input type="password" class="form-control" id="confirm-password" placeholder="Şifre Tekrar" name="confirmPassword">
+            </div>
+            <div class="form-group">
+                <label>Aktif Pazaryerleri</label>
+                <select class="select2" multiple style="width: 100%;" name="marketplaces" id="marketplaces">
+                    @foreach (var role in roleManager.Roles.Where(o => o.Name != "Admin" && !Model.AppliedRoles.Contains(o.Name)))
+                    {
+                        <option>@role.Name</option>
+                    }
+                    @foreach(var role in Model.AppliedRoles)
+                    {
+                        <option selected>@role</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <input type="hidden" id="userId" value="@Model.User.Id"/>
+        <div class="card-footer">
+            <button class="btn btn-primary" onclick="editUser()">Kaydet</button>
+        </div>
+</div>
+
+
+@section Styles {
+    <link href="~/plugins/select2/css/select2.min.css" rel="stylesheet" />
+}
+
+
+@section Scripts{
+    <script src="~/plugins/select2/js/select2.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $(".select2").select2({
+                allowClear: false,
+                tags: false
+            });
+        });
+    </script>
+
+    <script>
+        function editUser() {
+            let id = document.getElementById('userId').value;
+            let email = document.getElementById('email').value;
+            let password = document.getElementById('password').value;
+            let confirmPassword = document.getElementById('confirm-password').value;
+            let marketplacesElements = $(document.getElementById('marketplaces')).select2('data');
+            let marketplaces = Array.from(marketplacesElements, x => x.text);
+            let user = {}
+            user.Email = email;
+            user.Password = password;
+            user.ConfirmPassword = confirmPassword;
+            user.Id = id;
+            user.Marketplaces = marketplaces;
+
+
+            $.ajax(
+                {
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+                    url: 'EditUser',
+                    data: JSON.stringify(user),
+                    success: function (data, textStatus, xhr) {
+                        if (xhr.status == 200) {
+                            toastr.success(data);
+                        }
+                        else {
+                            toastr.error(data);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log(xhr.responseText);
+                        console.log(status);
+                        console.log(error);
+                        toastr.error(xhr.responseText);
+                    }
+                });
+    }
+    </script>
+}

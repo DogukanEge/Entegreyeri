@@ -1,0 +1,25 @@
+﻿@model List<TrendyolClient.Model.NodeDTO>
+
+
+<select class="attributeSelect" style="width:100%" 
+        product-id="@ViewBag.Product.Id" pair-guid="@ViewBag.MatchGuid" product-sku="@ViewBag.Product.SKU">
+    <option></option>
+    @foreach (var nodeDTO in Model)
+    {
+        //root
+        @if (nodeDTO.ParentId == null)
+        {
+            <optgroup label="@nodeDTO.Name"></optgroup>
+        }
+        //sub category
+        if (nodeDTO.SubCategories.Count != 0)
+        {
+            <option style="font-weight" value="@nodeDTO.Id" disabled>@nodeDTO.Name</option>
+        }
+        //leaf node
+        else
+        {
+            <option value="@nodeDTO.Id">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@nodeDTO.Name</option>
+        }
+    }
+</select>

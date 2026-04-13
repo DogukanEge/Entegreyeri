@@ -1,0 +1,52 @@
+@page
+@model MarketplaceFusion.Web.Pages.Connections.IndexModel
+@{
+    ViewData["Title"] = "API Baglantilari";
+}
+
+<h1>API Baglantilari</h1>
+<p>Aktif workspace: <strong>@Model.ActiveWorkspaceName</strong>. Pazaryeri sayisi artsa bile bu ekrana otomatik eklenir.</p>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="notice">@Model.Message</div>
+}
+
+<section class="connection-grid">
+    @foreach (var card in Model.Cards)
+    {
+        var selectedClass = string.Equals(Model.SelectedMarketplaceName, card.Marketplace.ToString(), StringComparison.OrdinalIgnoreCase)
+            ? "selected"
+            : string.Empty;
+
+        <article class="connection-card @selectedClass" id="@card.AnchorId">
+            <header>
+                <h3>@card.Marketplace API</h3>
+                <span class="status-chip @(card.IsConfigured ? "ok" : "warn")">@(card.IsConfigured ? "Hazir" : "Eksik")</span>
+            </header>
+
+            @if (card.UpdatedAtUtc is not null)
+            {
+                <p class="soft-text">Son guncelleme (UTC): @card.UpdatedAtUtc.Value.ToString("yyyy-MM-dd HH:mm:ss")</p>
+            }
+
+            <form method="post" asp-page-handler="Save" class="stack-form">
+                <input type="hidden" name="MarketplaceName" value="@card.Marketplace" />
+
+                <label>Api Key</label>
+                <input name="ApiKey" value="@card.ApiKey" required />
+
+                <label>Api Secret</label>
+                <input name="ApiSecret" value="@card.ApiSecret" required />
+
+                <label>Seller/Merchant Code</label>
+                <input name="SellerCode" value="@card.SellerCode" required />
+
+                <label>Store Name</label>
+                <input name="StoreName" value="@card.StoreName" />
+
+                <button class="btn-primary" type="submit">Kaydet</button>
+            </form>
+        </article>
+    }
+</section>

@@ -1,0 +1,151 @@
+﻿@model IPagedList<PazaryeriEntegrasyon.WebApplication.Models.Brand>
+@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+@{
+    ViewData["Title"] = "BrandPairing";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card card-default">
+    <div class="card-header">
+        Marka Eşleştirme
+        <div class="float-right">
+            <div class="input-group input-group-sm">
+                <form asp-controller="Brand" asp-area="Trendyol" asp-action="Pairings" method="post">
+                    <div class="input-group input-group-sm">
+                        <input type="text" class="form-control" placeholder="ara..." id="searchTxtBox" value="@ViewBag.Search" name="search" />
+                        <span class="input-group-append">
+                            <button type="submit" class="btn btn-info btn-flat">Ara</button>
+                        </span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        @foreach (var brand in Model)
+        {
+            <div class="row" id="brand @brand.Id">
+                <div class="col-md-6">
+                    <label class="form-control">
+                        @brand.Name
+                    </label>
+                </div>
+
+                <div class="col-md-6">
+                    <select class="brandSelect" id="krgn@(brand.Id)" korgun-brand-id="@brand.Id" style="width: 100%" onkeyup="doDelayedSearch(this.value) onselect="someShit()">
+                    </select>
+                </div>
+            </div>
+        }
+        @Html.PagedListPager((IPagedList)Model, page => Url.Action("Pairings", "Brand", new { pageNumber = page }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+        <button value="Kaydet" class="btn btn-block btn-primary" onclick="saveTrendyolBrandMapping()">Kaydet </button>
+    </div>
+</div>
+
+@section Styles {
+    <link href="~/plugins/select2/css/select2.min.css" rel="stylesheet" />
+}
+
+@section Scripts{
+    <script src="~/plugins/select2/js/select2.js"></script>
+    <script>
+        $(document).ready(function () {
+            $(".brandSelect").select2({
+                tags: false,
+                minimumInputLength: 3,
+                allowClear: true,
+                placeholder: 'Marka Arama',
+                selectOnClose: true,
+                ajax: {
+                    delay: 1000,
+                    url: 'Search',
+                    data: function (params) {
+                        var query = {
+                            brand: params.term,
+                        }
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data
+                        };
+                    }
+                },
+                templateResult: formatBrand,
+                templateSelection: formatBrandSelection
+            });
+
+            function formatBrand(brand) {
+                var $container = $(`<div class='select2-result-brand clearfix'>
+                                                <div class='select2-result-brand__name'>
+                                                </div>
+                                                <div class ='select2-result-brand__id' style="display:none;">
+                                                </div>
+                                            </div>`);
+
+                $container.find(".select2-result-brand__name").text(brand.name);
+
+                return $container;
+            }
+        });
+
+        function formatBrandSelection(brand) {
+            return brand.name
+        }
+
+        function saveTrendyolBrandMapping() {
+            let selectList = document.querySelectorAll('.brandSelect');
+            let pairings = new Array();
+
+
+            selectList.forEach((element) => {
+                if (typeof (element[0]) !== 'undefined') {
+                    let krgnId = element.getAttribute('korgun-brand-id');
+                    let $selectObj = $(`#krgn${krgnId}`);
+                    let pair = {};
+                    pair.TrendyolBrandId = element.value;
+                    pair.KorgunBrandId = krgnId;
+                    pair.TrendyolBrandName = $selectObj.select2('data')[0].name;
+                    console.log(pair);
+                    pairings.push(pair);
+                }
+            });
+
+            $.ajax(
+                {
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+                    url: 'Save',
+                    data: JSON.stringify(pairings),
+                    success: function (data, textStatus, xhr) {
+                        if (xhr.status == 201) {
+                            toastr.success(data);
+                            location.reload();
+
+                        }
+                        else {
+                            toastr.error(data);
+                            location.reload();
+
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log(xhr);
+                        console.log(status);
+                        console.log(error);
+                    }
+                });
+        }
+
+    </script>
+
+}

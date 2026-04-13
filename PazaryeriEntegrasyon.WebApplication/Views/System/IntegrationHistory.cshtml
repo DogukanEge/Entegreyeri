@@ -1,0 +1,181 @@
+﻿@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+@using PazaryeriEntegrasyon.WebApplication.Util;
+@using PazaryeriEntegrasyon.WebApplication.Data.Constants;
+@model IPagedList<PazaryeriEntegrasyon.WebApplication.Models.IntegrationInfo>
+
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Entegrasyon Geçmişi</h3>
+        <div class="float-right">
+            <div class="input-group input-group-sm">
+                <form asp-controller="System" asp-action="IntegrationHistory" method="post">
+                    <div class="input-group input-group-sm">
+                        <input type="text" class="form-control" placeholder="ara..." id="searchTxtBox" value="@ViewBag.Search" name="search" />
+                        <span class="input-group-append">
+                            <button type="submit" class="btn btn-info btn-flat">Ara</button>
+                        </span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- /.card-header -->
+    <div class="card-body">
+        <div id="tableWrapper" class="dataTables_wrapper dt-bootstrap4">
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                </div>
+                <div class="col-sm-12 col-md-6">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <table class="table table-bordered table-hover" role="grid">
+                        <thead>
+                            <tr role="row">
+                                <th>Detay</th>
+                                <th>#</th>
+                                <th>Entegrasyon Tipi</th>
+                                <th>Çalışma Süresi</th>
+                                <th>Tamamlanma Tarihi</th>
+                                <th>Hatasız Tamamlandı</th>
+                                <th>Sistem Notu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <span data-toggle="collapse" data-target="#collapse@(item.Id)" class="btn btn-info btn-flat accordion-toggle" onclick="showHideClicked(@item.Id)">
+                                            <i class="fas fa-angle-double-down" id="showBtn@(item.Id)"> Göster</i>
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @item.Id
+                                    </td>
+                                    <td>
+                                        @if (item.IntegrationType == (int)IntegrationType.CORE_MARKETPLACE)
+                                        {
+                                            <span class="fa fa-question-circle" data-toggle="tooltip" data-original-title="Çalışma sıklığı 1 dakikadır."></span>
+                                        }
+
+                                        @if (item.IntegrationType == (int)IntegrationType.IMPORT_NEW_PRODUCTS)
+                                        {
+                                            <span class="fa fa-question-circle" data-toggle="tooltip" data-original-title="Çalışma sıklığı 1 saattir."></span>
+                                        }
+
+                                        @(EnumHelper<IntegrationType>.GetDisplayValue(item.IntegrationType))
+                                    </td>
+                                    <td>
+                                        @item.RunTimeSpan
+                                    </td>
+                                    <td>
+                                        @item.EndDate
+                                    </td>
+                                    <td>
+                                        @if (item.CompletedWithoutErrors)
+                                        {
+                                            <i class="fa fa-check" style="color:green;"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="fa fa-times" style="color:red;"></i>
+                                        }
+                                    </td>
+                                    <td>
+                                        @item.AdminComment
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td colspan="7" class="hiddenRow">
+                                        <div class="accordian-body collapse" id="collapse@(item.Id)">
+                                            @if (item.RunTimeInfos != null)
+                                            {
+                                                <table class="table table-bordered table-hover" role="grid" style="width:100%">
+                                                    <thead>
+                                                        <tr role="row">
+                                                            <th>Sistem</th>
+                                                            <th>İşlem</th>
+                                                            <th>Çalışma Süresi</th>
+                                                            <th>Hatasız Tamamlandı</th>
+                                                            <th>Sistem Notu</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var runtimeInfo in item.RunTimeInfos)
+                                                        {
+
+                                                            <tr>
+                                                                <td>
+                                                                    @(EnumHelper<Platform>.GetDisplayValue(runtimeInfo.CheckedSystem))
+                                                                </td>
+
+                                                                <td>
+                                                                    @(EnumHelper<OperationType>.GetDisplayValue(runtimeInfo.Operation))
+                                                                </td>
+
+                                                                <td>
+                                                                    @runtimeInfo.RunTime
+                                                                </td>
+
+                                                                <td>
+                                                                    @if (runtimeInfo.FinishedWithoutExceptions)
+                                                                    {
+                                                                        <i class="fa fa-check" style="color:green;"></i>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <i class="fa fa-times" style="color:red;"></i>
+                                                                    }
+                                                                </td>
+                                                                <td>
+                                                                    @runtimeInfo.AdminComment
+                                                                </td>
+
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        @Html.PagedListPager((IPagedList)Model, page => Url.Action("IntegrationHistory", "System", new { pageNumber = page, search = ViewBag.Search }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+    </div>
+</div>
+
+@section Scripts{
+
+    <script>
+        function showHideClicked(id) {
+            let current = document.getElementById('showBtn' + id);
+            if (current.innerText === ' Göster') {
+                document.getElementById('showBtn' + id).innerText = ' Sakla';
+                current.className = 'fas fa-angle-double-right';
+            }
+            else {
+                document.getElementById('showBtn' + id).innerText = ' Göster'
+                current.className = 'fas fa-angle-double-down';
+            }
+        }
+    </script>
+}

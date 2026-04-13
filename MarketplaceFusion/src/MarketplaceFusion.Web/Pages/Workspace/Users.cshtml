@@ -1,0 +1,61 @@
+@page
+@model MarketplaceFusion.Web.Pages.Workspace.UsersModel
+@{
+    ViewData["Title"] = "Workspace";
+}
+
+<h1>Workspace Yonetimi</h1>
+<p>Kullanici bazli calisma alani olusturup aktif workspace secimi yapabilirsin. API baglantilari ve API urun verisi aktif workspace uzerinden calisir.</p>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="notice">@Model.Message</div>
+}
+
+<section class="panel">
+    <h3>Yeni Workspace</h3>
+    <form method="post" asp-page-handler="Create" class="stack-form">
+        <label>Workspace Adi</label>
+        <input name="DisplayName" value="@Model.DisplayName" required />
+
+        <label>Firma (Opsiyonel)</label>
+        <input name="CompanyName" value="@Model.CompanyName" />
+
+        <label>E-posta (Opsiyonel)</label>
+        <input name="ContactEmail" type="email" value="@Model.ContactEmail" />
+
+        <button class="btn-primary" type="submit">Workspace Ekle</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h3>Mevcut Workspace'ler</h3>
+    <table class="alias-table">
+        <thead>
+            <tr>
+                <th>Durum</th>
+                <th>Ad</th>
+                <th>Firma</th>
+                <th>E-posta</th>
+                <th>Islem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model.Users)
+            {
+                <tr>
+                    <td>@(Model.ActiveUserId == user.Id ? "Aktif" : "Pasif")</td>
+                    <td>@user.DisplayName</td>
+                    <td>@user.CompanyName</td>
+                    <td>@user.ContactEmail</td>
+                    <td>
+                        <form method="post" asp-page-handler="Activate" class="inline-form">
+                            <input type="hidden" name="userId" value="@user.Id" />
+                            <button class="btn-ghost" type="submit">Aktif Yap</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>

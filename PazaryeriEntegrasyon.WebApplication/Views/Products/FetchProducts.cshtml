@@ -1,0 +1,64 @@
+﻿
+@{
+    ViewData["Title"] = "FectProducts";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+    <div class="card card-info card-outline">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-check-square"></i>
+                Ürünlerimi Çek 
+            </h3>
+        </div>
+        <div class="card-body">
+            <center>
+                <div>Marka ve kategorilerimi sisteme aktardım. Ürünlerimi içeri aktarmak istiyorum.</div>
+                
+                @if (!ViewBag.CategoriesFetched)
+                {
+                    <div class="alert alert-danger">Hata: Kategoriler bulunamadı.</div>
+                }
+                @if (!ViewBag.BrandsFetched)
+                {
+                    <div class="alert alert-danger">Hata: Markalar bulunamadı.</div>
+                }
+
+                <br />
+                <form asp-controller="Products" asp-action="FetchProductsConfirm" method="post">
+                    @if (!ViewBag.CategoriesFetched || !ViewBag.BrandsFetched)
+                    {
+                        <input type="submit" class="btn btn-outline-danger" value="Ürünlerimi Çek" disabled />
+                    }
+                    else
+                    {
+                        <input type="submit" class="btn btn-outline-danger" value="Ürünlerimi Çek" onclick="blockUI()" />
+                    }
+                </form>
+            </center>
+        </div>
+    </div>
+
+@section Scripts{ 
+
+    <script src="~/js/jquery.blockUI.js"></script>
+
+    <script type="text/javascript">
+        function blockUI() {
+            $.blockUI({
+                baseZ: 9000,
+                message: '<h1  style="color:black;"><img src="/img/loader.gif" /> <br/>Ürünleriniz alınıyor lütfen sayfadan ayrılmayınız</h1>',
+                css: {
+                    border: 'none',
+                    padding: '15px',
+                    backgroundColor: '#fff',
+                    '-webkit-border-radius': '10px',
+                    '-moz-border-radius': '10px',
+                    opacity: 1,
+                    color: '#fff',
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,46 @@
+@page
+@model MarketplaceFusion.Web.Pages.Connections.N11Model
+@{
+    ViewData["Title"] = "N11 API";
+}
+
+<h1>N11 API Baglantisi</h1>
+<p>Aktif workspace: <strong>@Model.ActiveWorkspaceName</strong></p>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="notice">@Model.Message</div>
+}
+
+<section class="panel">
+    <h3>Baglanti Bilgileri</h3>
+    <p class="soft-text">N11 urun/siparis adapteri bir sonraki adimda baglanacak. Bu ekranda baglanti bilgisi simdiden tanimlanir.</p>
+    <form method="post" asp-page-handler="Save" class="stack-form">
+        <label>Api Key</label>
+        <input name="ApiKey" value="@Model.ApiKey" required />
+
+        <label>Api Secret</label>
+        <input name="ApiSecret" value="@Model.ApiSecret" required />
+
+        <label>Seller Code</label>
+        <input name="SellerCode" value="@Model.SellerCode" required />
+
+        <label>Store Name</label>
+        <input name="StoreName" value="@Model.StoreName" />
+
+        <button class="btn-primary" type="submit">Baglantiyi Kaydet</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h3>Durum</h3>
+    @if (Model.CurrentConnection is null)
+    {
+        <p>Bu workspace icin kayitli N11 baglantisi yok.</p>
+    }
+    else
+    {
+        <p>Baglanti: <strong>@(Model.CurrentConnection.IsConfigured ? "Hazir" : "Eksik")</strong></p>
+        <p>Son guncelleme (UTC): @Model.CurrentConnection.UpdatedAtUtc.ToString("yyyy-MM-dd HH:mm:ss")</p>
+    }
+</section>

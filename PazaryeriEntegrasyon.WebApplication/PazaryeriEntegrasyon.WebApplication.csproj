@@ -1,0 +1,102 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp2.2</TargetFramework>
+    <UserSecretsId>aspnet-PazaryeriEntegrasyon.WebApplication-EB5281CC-AF07-4F73-833B-1A2D8193CAA2</UserSecretsId>
+    <AspNetCoreHostingModel>OutOfProcess</AspNetCoreHostingModel>
+    <AspNetCoreModuleName>AspNetCoreModule</AspNetCoreModuleName>
+    <SignAssembly>false</SignAssembly>
+    <Authors>Alper ALPDOĞAN</Authors>
+    <Company>Egebarkod Bilgisayar Ltd.Şti</Company>
+    <Product>Entegreyeri</Product>
+    <AssemblyVersion>1.0.3.2</AssemblyVersion>
+    <FileVersion>1.0.3.2</FileVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="pazaryerilogs\**" />
+    <Content Remove="pazaryerilogs\**" />
+    <EmbeddedResource Remove="pazaryerilogs\**" />
+    <None Remove="pazaryerilogs\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Data\Migrations\20191125104349_AddedTrendyolBrandMap.cs" />
+    <Compile Remove="Data\Migrations\20191125104349_AddedTrendyolBrandMap.Designer.cs" />
+    <Compile Remove="Data\Migrations\20191201094542_AddedTrendyolAttributeMapping.cs" />
+    <Compile Remove="Data\Migrations\20191201094542_AddedTrendyolAttributeMapping.Designer.cs" />
+    <Compile Remove="Data\Migrations\20200426210436_ChangeKorgunBrandToBrand.cs" />
+    <Compile Remove="Data\Migrations\20200426210436_ChangeKorgunBrandToBrand.Designer.cs" />
+    <Compile Remove="Data\Migrations\20200506145901_ChangedResultToEnumTypeRequestStatus.cs" />
+    <Compile Remove="Data\Migrations\20200506145901_ChangedResultToEnumTypeRequestStatus.Designer.cs" />
+    <Compile Remove="Data\Migrations\20200508180831_AddedIntegrationInfo.cs" />
+    <Compile Remove="Data\Migrations\20200508180831_AddedIntegrationInfo.Designer.cs" />
+    <Compile Remove="Data\Migrations\20200508210059_ChangedTimeSpans.cs" />
+    <Compile Remove="Data\Migrations\20200508210059_ChangedTimeSpans.Designer.cs" />
+    <Compile Remove="Data\Migrations\20200722081149_RemovedN11Tables.cs" />
+    <Compile Remove="Data\Migrations\20200722081149_RemovedN11Tables.Designer.cs" />
+    <Compile Remove="Data\Migrations\20200819095006_AddedHBPriceAdjustment.cs" />
+    <Compile Remove="Data\Migrations\20200819095006_AddedHBPriceAdjustment.Designer.cs" />
+    <Compile Remove="Data\Migrations\20200819102358_ChangesToCategoryPriceAdjustment.cs" />
+    <Compile Remove="Data\Migrations\20200819102358_ChangesToCategoryPriceAdjustment.Designer.cs" />
+    <Compile Remove="Data\Migrations\20200914074726_AddedIntegrationConfiguration.cs" />
+    <Compile Remove="Data\Migrations\20200914074726_AddedIntegrationConfiguration.Designer.cs" />
+    <Compile Remove="Data\Migrations\20200915135845_AddedTaskHisotry.cs" />
+    <Compile Remove="Data\Migrations\20200915135845_AddedTaskHisotry.Designer.cs" />
+    <Compile Remove="Data\Migrations\20201028132154_AddedGeneratedPieceCountToVariant.cs" />
+    <Compile Remove="Data\Migrations\20201028132154_AddedGeneratedPieceCountToVariant.Designer.cs" />
+    <Compile Remove="Data\Migrations\20201120100710_AddedMaskedBarcodes.cs" />
+    <Compile Remove="Data\Migrations\20201120100710_AddedMaskedBarcodes.Designer.cs" />
+    <Compile Remove="Data\Migrations\20201120101921_AddedMaskedBarcodes.cs" />
+    <Compile Remove="Data\Migrations\20201120101921_AddedMaskedBarcodes.Designer.cs" />
+    <Compile Remove="Data\Migrations\20210616130426_DefaultBeautifyPrices.cs" />
+    <Compile Remove="Data\Migrations\20210616130426_DefaultBeautifyPrices.Designer.cs" />
+    <Compile Remove="Data\Migrations\20210716120324_AddedNotificationService.cs" />
+    <Compile Remove="Data\Migrations\20210716120324_AddedNotificationService.Designer.cs" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.95.3" />
+    <PackageReference Include="Coravel" Version="4.0.1" />
+    <PackageReference Include="EPPlus" Version="6.2.2" />
+    <PackageReference Include="Microsoft.AspNetCore" Version="2.2.0" />
+    <PackageReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc" Version="2.2.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Razor.Design" Version="2.2.0" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.AspNetCore.StaticFiles" Version="2.2.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="2.2.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="2.2.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="2.2.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="2.2.0" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.BrowserLink" Version="2.2.0" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="2.2.4" />
+    <PackageReference Include="Newtonsoft.Json" Version="12.0.2" />
+    <PackageReference Include="X.PagedList" Version="7.9.0" />
+    <PackageReference Include="X.PagedList.Mvc.Core" Version="7.9.1" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <ProjectReference Include="..\HBClient\HBClient.csproj" />
+    <ProjectReference Include="..\TrendyolClient\TrendyolClient.csproj" />
+    <ProjectReference Include="..\Korgun\Korgun.csproj" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Folder Include="Areas\Admin\Data\" />
+    <Folder Include="Areas\Admin\Models\" />
+    <Folder Include="Areas\Hepsiburada\Data\" />
+    <Folder Include="Areas\Hepsiburada\Models\" />
+    <Folder Include="Areas\Trendyol\Data\" />
+    <Folder Include="Areas\Trendyol\Models\" />
+  </ItemGroup>
+
+
+  <ProjectExtensions><VisualStudio><UserProperties appsettings_1json__JsonSchema="" /></VisualStudio></ProjectExtensions>
+
+</Project>

@@ -1,0 +1,326 @@
+﻿@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+@model X.PagedList.StaticPagedList<PazaryeriEntegrasyon.WebApplication.Areas.Trendyol.DTO.TrendyolProductAttributeMappingDTO>
+
+    @{
+    ViewData["Title"] = "AttributePairing";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    }
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Trendyol Özellik Eşleştirmeleri</h3>
+            <div class="float-right">
+                <div class="input-group input-group-sm">
+                    <form asp-controller="Attribute" asp-area="Trendyol" asp-action="Pairings" method="post">
+                        <div class="input-group input-group-sm">
+                            <input type="text" class="form-control" placeholder="ara..." id="searchTxtBox" value="@ViewBag.Search" name="search" />
+                            <span class="input-group-append">
+                                <button type="submit" class="btn btn-info btn-flat">Ara</button>
+                            </span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+            <div id="tableWrapper" class="dataTables_wrapper dt-bootstrap4">
+                <div class="row">
+                    <div class="col-sm-12 col-md-6">
+                    </div>
+                    <div class="col-sm-12 col-md-6">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <table class="table table-bordered table-hover" role="grid">
+                            <thead>
+                                <tr role="row">
+                                    <th width="10%"></th>
+                                    <th width="15%">SKU</th>
+                                    <th width="25%">İsim</th>
+                                    <th width="15%">Kategori Korgun Kod</th>
+                                    <th width="10%">Kategori</th>
+                                    <th>Trendyol Kategori</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                if (item.TrendyolAttributeMappingDTOs.Select(o => o.HasProcessedAttributes).Contains(true))
+                                {
+                                <tr style="background-color:#7ced826b">
+                                    <td>
+                                        <span data-toggle="collapse" data-target="#collapse@(item.Product.Id)" class="btn btn-info btn-flat accordion-toggle" onclick="showHideClicked(@item.Product.Id)">
+                                            <i class="fas fa-angle-double-down" id="showBtn@(item.Product.Id)"> Göster</i>
+                                        </span>
+                                    </td>
+                                    <td>@item.Product.SKU</td>
+                                    <td>@item.Product.Name</td>
+                                    <td>@item.Product.Category.KorgunKod</td>
+                                    <td>@item.Product.Category.Name</td>
+                                    <td>@item.TrendyolCategoryMapping.TrendyolCategoryName</td>
+                                </tr>
+                                }
+                                else
+                                {
+                                <tr>
+                                    <td>
+                                        <span data-toggle="collapse" data-target="#collapse@(item.Product.Id)" class="btn btn-info btn-flat accordion-toggle" onclick="showHideClicked(@item.Product.Id)">
+                                            <i class="fas fa-angle-double-down" id="showBtn@(item.Product.Id)"> Göster</i>
+                                        </span>
+                                    </td>
+                                    <td>@item.Product.SKU</td>
+                                    <td>@item.Product.Name</td>
+                                    <td>@item.Product.Category.KorgunKod</td>
+                                    <td>@item.Product.Category.Name</td>
+                                    <td>@item.TrendyolCategoryMapping.TrendyolCategoryName</td>
+                                </tr>
+                                }
+
+
+                                <tr>
+                                    <td colspan="6" class="hiddenRow">
+                                        <div class="accordian-body collapse" id="collapse@(item.Product.Id)">
+                                            @if (item.Product.ProductVariants != null || item.Product.ProductVariants.Count() != 0)
+                                            {
+                                            <table class="table table-bordered table-hover" role="grid" style="width:100%">
+                                                <thead>
+                                                    <tr role="row">
+                                                        <th>Barkod</th>
+                                                        <th>Renk Kod</th>
+                                                        <th>Renk Tanım</th>
+                                                        <th>Beden Kod</th>
+                                                        <th>Beden Tanım</th>
+                                                        <th>Fiyat</th>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var variant in item.TrendyolAttributeMappingDTOs.Where(o => o.ProductVariant.ParentProductId == item.Product.Id))
+                                                    {
+
+                                                    <tr>
+                                                        <td>@variant.ProductVariant.Barcode</td>
+                                                        <td>@variant.ProductVariant.XKod</td>
+                                                        <td>@variant.ProductVariant.XTanim</td>
+                                                        <td>@variant.ProductVariant.YKod</td>
+                                                        <td>@variant.ProductVariant.YTanim</td>
+                                                        <td>
+                                                            <input id="priceAdjustment@(variant.ProductVariant.Id)" type="button" class="btn btn-primary" onclick="initPriceAdjustModal(@variant.ProductVariant.Id)"
+                                                                   data-url="@Url.Action(" GetPriceAdjustmentForProduct", "Marketplace" , new { productVariantId=variant.ProductVariant.Id, marketplace=(int)PazaryeriEntegrasyon.WebApplication.Data.Constants.Marketplace.Trendyol})"
+                                                                   data-productId="@(variant.ProductVariant.Id)" value="Fiyat Gir/Güncelle" />
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="6">
+                                                            <table class="table table-bordered table-hover" role="grid" style="width:100%">
+                                                                <thead>
+                                                                    <tr role="row">
+                                                                        <th>Özellik</th>
+                                                                        <th>Zorunlu</th>
+                                                                        <th>Özel Değer</th>
+                                                                        <th>Değer</th>
+                                                                </thead>
+                                                                <tbody>
+                                                                    @foreach (var attribute in variant.CategoryDTO.CategoryAttributes)
+                                                                    {
+                                                                    <tr id="attributePair">
+                                                                        <td>@attribute.Attribute.Name</td>
+                                                                        <td>
+                                                                            @if ((bool)attribute.Required)
+                                                                            {
+                                                                            <i class="fa fa-check" style="color:green;"></i>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                            <i class="fa fa-times" style="color:red;"></i>
+                                                                            }
+                                                                        </td>
+                                                                        <td>
+                                                                            @if ((bool)attribute.AllowCustom)
+                                                                            {
+                                                                            <i class="fa fa-check" style="color:green;"></i>
+
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                            <i class="fa fa-times" style="color:red;"></i>
+                                                                            }
+                                                                        </td>
+                                                                        <td>
+
+                                                                            @if (attribute.AttributeValues.Count != 0)
+                                                                            {
+                                                                            <select class="custom-select" product-variant-id="@variant.ProductVariant.Id" product-id="@item.Product.Id" trendyol-attribute-id="@attribute.Attribute.Id" trendyol-attribute-name="@attribute.Attribute.Name">
+                                                                                <option selected disabled>
+                                                                                    Değer Seçiniz
+                                                                                    @if ((bool)attribute.Required)
+                                                                                    {
+                                                                                    <h5>*</h5>
+                                                                                    }
+
+                                                                                </option>
+                                                                                @foreach (var attributeValue in attribute.AttributeValues)
+                                                                                {
+                                                                                <option value="@attributeValue.Id">
+                                                                                    @attributeValue.Name
+                                                                                </option>
+                                                                                }
+                                                                            </select>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                            <div style="display:none;">
+                                                                                <select class="custom-select" product-variant-id="@variant.ProductVariant.Id" product-id="@item.Product.Id" trendyol-attribute-id="@attribute.Attribute.Id" trendyol-attribute-name="@attribute.Attribute.Name">
+                                                                                    <option selected disabled>
+                                                                                        Değer Seçiniz
+                                                                                        @if ((bool)attribute.Required)
+                                                                                        {
+                                                                                        <h5>*</h5>
+                                                                                        }
+
+                                                                                    </option>
+                                                                                    @foreach (var attributeValue in attribute.AttributeValues)
+                                                                                    {
+                                                                                    <option value="@attributeValue.Id">
+                                                                                        @attributeValue.Name
+                                                                                    </option>
+                                                                                    }
+                                                                                </select>
+                                                                            </div>
+                                                                            }
+                                                                            @if ((bool)attribute.AllowCustom)
+                                                                            {
+                                                                            <input class="custom-select" product-variant-id="@variant.ProductVariant.Id" product-id="@item.Product.Id" trendyol-attribute-id="@attribute.Attribute.Id" trendyol-attribute-name="@attribute.Attribute.Name" />
+                                                                            }
+                                                                        </td>
+                                                                    </tr>
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+
+                                                        </td>
+                                                    </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id='priceModal' class='modal hide fade in'>
+                <div id='priceModalContainer'>
+                </div>
+            </div>
+
+            @Html.PagedListPager((IPagedList)Model, page => Url.Action("Pairings", "Attribute", new { pageNumber = page }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+            DisplayItemSliceAndTotal = true,
+            ContainerDivClasses = new[] { "navigation" },
+            LiElementClasses = new[] { "page-item" },
+            PageClasses = new[] { "page-link" },
+            })
+
+            <button value="Kaydet" class="btn btn-block btn-primary" onclick="saveTrendyolAttributeMapping()">Kaydet </button>
+        </div>
+        <!-- /.card-body -->
+    </div>
+
+    @section Scripts{
+    <script>
+        function showHideClicked(id) {
+            let current = document.getElementById('showBtn' + id);
+            if (current.innerText === ' Göster') {
+                document.getElementById('showBtn' + id).innerText = ' Sakla';
+                current.className = 'fas fa-angle-double-right';
+            }
+            else {
+                document.getElementById('showBtn' + id).innerText = ' Göster'
+                current.className = 'fas fa-angle-double-down';
+            }
+        }
+
+
+
+
+        function saveTrendyolAttributeMapping() {
+            let pairRows = document.querySelectorAll("#attributePair");
+            let pairings = new Array();
+
+            pairRows.forEach((element) => {
+
+                let currentSelect = element.querySelector('select');
+                if (currentSelect.selectedIndex != 0) {
+                    let pair = {};
+                    pair.ProductId = currentSelect.getAttribute('product-id');
+                    pair.ProductVariantId = currentSelect.getAttribute('product-variant-id');
+                    pair.AttributeName = currentSelect.getAttribute('trendyol-attribute-name');
+                    pair.AttributeId = currentSelect.getAttribute('trendyol-attribute-id');
+                    pair.AttributeValueName = currentSelect.selectedOptions[0].text;
+                    pair.AttributeValueId = currentSelect.value;
+                    pairings.push(pair);
+                }
+                else if (!!element.querySelector('input')) {
+                    if (!!element.querySelector('input').value) {
+                        let input = element.querySelector('input');
+                        let pair = {};
+                        pair.ProductId = input.getAttribute('product-id');
+                        pair.ProductVariantId = input.getAttribute('product-variant-id');
+                        pair.AttributeName = input.getAttribute('trendyol-attribute-name');
+                        pair.AttributeId = input.getAttribute('trendyol-attribute-id');
+                        pair.CustomValue = input.value;
+                        pair.AttributeValueName = input.value;
+                        pairings.push(pair);
+                    }
+                }
+            });
+            $.ajax(
+                {
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+                    url: 'Save',
+                    data: JSON.stringify(pairings),
+                    success: function (data, textStatus, xhr) {
+                        if (xhr.status == 201) {
+                            toastr.success(data);
+                            location.reload();
+                        }
+                        else {
+                            toastr.error(data);
+                            location.reload();
+
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log(xhr);
+                        console.log(status);
+                        console.log(error);
+                        toastr.error(xhr.responseText);
+                    }
+                });
+        }
+    </script>
+
+    <script>
+        function initPriceAdjustModal(productVariantId) {
+            console.log("Girdi");
+            console.log(productVariantId);
+            var url = $('#priceAdjustment' + productVariantId).data('url');
+            console.log(url);
+            $.get(url, function (data) {
+                console.log(data);
+                $('#priceModalContainer').html(data);
+                $('#priceModal').modal('show');
+            });
+        };
+    </script>
+    }

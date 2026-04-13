@@ -1,0 +1,401 @@
+﻿@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+@model IPagedList<PazaryeriEntegrasyon.WebApplication.Models.Order>
+@{
+    ViewData["Title"] = "Orders";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Filltrele</h3>
+    </div> <!-- /.card-body -->
+    <div class="card-body">
+        <form asp-controller="Marketplace" asp-action="Orders" method="post">
+            <div class="row">
+                <div class="col-md-6">
+                    <input type="text" class="form-control" placeholder="sipariş no/isim..." id="searchTxtBox" value="@ViewBag.Search" name="search" />
+                </div>
+
+
+                <div class="col-md-6">
+                    <div class="input-group date">
+                        <input type="text" class="form-control" data-provide="datepicker-inline" placeholder="Başlangıç Tarihi" id="startDate" name="beginDate" value="@ViewBag.BeginDate">
+                        <div class="input-group-addon">
+                            <span class="glyphicon glyphicon-th"></span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="row mt-1">
+                <div class="col-md-6">
+                    <div class="input-group date" data-provide="datepicker" data-date-format="dd/mm/yyyy">
+                        <input type="text" class="form-control" data-provide="datepicker-inline" placeholder="Bitiş Tarihi" id="endDate" name="endDate" value="@ViewBag.EndDate">
+                        <div class="input-group-addon">
+                            <span class="glyphicon glyphicon-th"></span>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="col-md-6">
+                    <select asp-items="Html.GetEnumSelectList<PazaryeriEntegrasyon.WebApplication.Data.Constants.Marketplace>()" id="marketplace" name="marketplace" class="custom-select">
+                        @if (ViewBag.Marketplace == null)
+                        {
+                            <option selected disabled>
+                                Pazaryeri Seçiniz
+                            </option>
+                        }
+                        else
+                        {
+                            <option selected value="@ViewBag.Markeplace">
+                                @((PazaryeriEntegrasyon.WebApplication.Data.Constants.Marketplace)ViewBag.Marketplace)
+                            </option>
+                            <option>
+                                Hepsi
+                            </option>
+                        }
+                    </select>
+
+                </div>
+
+                <div class="col-md-12 mt-1">
+                    <select class="custom-select" name="processedInAccounting">
+                        @if (ViewBag.ProcessedInAccounting == null)
+                        {
+                            <option selected disabled>
+                                Muhasebe Durumu
+                            </option>
+                            <option value="true">
+                                Muhasebeye Aktarılan
+                            </option>
+                            <option value="false">
+                                Muhasebeye Aktarılamayan
+                            </option>
+                        }
+                        else
+                        {
+                            @if (ViewBag.ProcessedInAccounting)
+                            {
+                                <option>
+                                    Muhasebe Durumu
+                                </option>
+                                <option selected value="true">
+                                    Muhasebeye Aktarılan
+                                </option>
+                                <option value="false">
+                                    Muhasebeye Aktarılamayan
+                                </option>
+
+                            }
+                            else
+                            {
+                                <option>
+                                    Muhasebe Durumu
+                                </option>
+                                <option>
+                                    Muhasebeye Aktarılan
+                                </option>
+                                <option selected>
+                                    Muhasebeye Aktarılamayan
+                                </option>
+
+
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+
+
+
+            <div class="row">
+                <div class="col-md-12 mt-2">
+                    <button type="submit" class="btn btn-block btn-outline-primary ">Ara</button>
+                </div>
+            </div>
+
+
+        </form>
+    </div><!-- /.card-body -->
+</div>
+
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Siparişlerim</h3>
+        <div class="float-right">
+            <div class="input-group input-group-sm">
+            </div>
+        </div>
+    </div>
+    <!-- /.card-header -->
+    <div class="card-body">
+        <div id="tableWrapper" class="dataTables_wrapper dt-bootstrap4">
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                </div>
+                <div class="col-sm-12 col-md-6">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <table class="table table-bordered table-hover" role="grid">
+                        <thead>
+                            <tr role="row">
+                                <th width="10%"></th>
+                                <th width="15%">Sipariş No</th>
+                                <th width="25%">İsim Soyisim</th>
+                                <th width="15%">Sipariş Toplamı</th>
+                                <th width="15%">İndirim Toplamı</th>
+                                <th width="10%">Sipariş Tarihi</th>
+                                <th>Muhasebeye Aktarıldı</th>
+                                <th>Muhasebeye Aktarılma Tarihi</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                            <tr>
+                                <td>
+                                    <span data-toggle="collapse" data-target="#collapse@(item.Id)" class="btn btn-info btn-flat accordion-toggle" onclick="showHideClicked(@item.Id)">
+                                        <i class="fas fa-angle-double-down" id="showBtn@(item.Id)"> Göster</i>
+                                    </span>
+                                </td>
+                                <td>@item.OrderNumber</td>
+                                <td>@item.Customer.FullName</td>
+                                <td>@item.TotalPrice</td>
+                                <td>@item.TotalDiscount</td>
+                                <td>@item.OrderDate</td>
+                                <td id="accountingStatus@(item.Id)">
+
+                                    @if ((bool)item.ProcessedInKorgun)
+                                    {
+                                        <i class="fa fa-check" style="color:green;"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="fa fa-times" style="color:red;"></i>
+                                    }
+                                </td>
+                                <td>@item.KorgunProcessedDate</td>
+
+                                <td>
+                                    <input type="button" value="Aktarıldı Olarak İşaretle" class="btn btn-outline-success btn-block btn-sm" onclick="initProcessOrderModal(@item.Id, @item.OrderNumber)" />
+                                    <input type="button" value="Aktarılmadı Olarak İşaretle" class="btn btn-outline-danger btn-block btn-sm" onclick="intiUnprocessOrderModal(@item.Id, @item.OrderNumber)" />
+                                </td>
+                            </tr>
+                                <tr>
+                                    <td colspan="9" class="hiddenRow">
+                                        <div class="accordian-body collapse" id="collapse@(item.Id)">
+                                            @if (item.OrderItems != null)
+                                            {
+                                                <table class="table table-bordered table-hover" role="grid" style="width:100%">
+                                                    <thead>
+                                                        <tr role="row">
+                                                            <th>Resim</th>
+                                                            <th>İsim</th>
+                                                            <th>Barkod</th>
+                                                            <th>Adet</th>
+                                                            <th>Ürün Fiyatı</th>
+                                                            <th>İndirim Miktarı</th>
+                                                            <th>Renk Tanım</th>
+                                                            <th>Beden Tanım</th>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var orderItem in item.OrderItems)
+                                                        {
+
+                                                            <tr>
+                                                                @{ 
+                                                                    string imgSource = "";
+                                                                    if(orderItem.ProductVariant.ProductPictures.FirstOrDefault() != null)
+                                                                    {
+                                                                        imgSource = orderItem.ProductVariant.ProductPictures.FirstOrDefault().URL;
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        imgSource = "noimage";
+                                                                    }
+                                                                } 
+                                                                <td><img src="@imgSource" height="120" width="90" loading="lazy" /></td>
+                                                                <td>@orderItem.ProductVariant.ParentProduct.Name</td>
+                                                                <td>@orderItem.ProductVariant.Barcode</td>
+                                                                <td>@orderItem.Quantity</td>
+                                                                <td>@orderItem.ItemPrice</td>
+                                                                <td>@orderItem.ItemDiscount</td>
+                                                                <td>@orderItem.ProductVariant.XTanim</td>
+                                                                <td>@orderItem.ProductVariant.YTanim</td>
+                                                            </tr>
+
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        @Html.PagedListPager((IPagedList)Model, page => Url.Action("Orders", "Marketplace", new { pageNumber = page, search = ViewBag.Search, marketplace = ViewBag.Marketplace, beginDate = ViewBag.BeginDate, endDate = ViewBag.EndDate, processedInAccounting = ViewBag.ProcessedInAccounting }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+
+    </div>
+    <!-- /.card-body -->
+</div>
+
+<div id="modal" class="modal fade" role="dialog">
+
+</div>
+
+<hidden id="orderIdContainer"></hidden>
+
+@section Styles{
+    <link href="~/plugins/bootstrap-datepicker/bootstrap-datepicker.css" rel="stylesheet" />
+}
+
+@section Scripts{
+
+
+    <script src="~/plugins/bootstrap-datepicker/bootstrap-datepicker.js" charset="iso-8859-9"></script>
+
+    <script>
+        function showHideClicked(id) {
+            let current = document.getElementById('showBtn' + id);
+            if (current.innerText === ' Göster') {
+                document.getElementById('showBtn' + id).innerText = ' Sakla';
+                current.className = 'fas fa-angle-double-right';
+            }
+            else {
+                document.getElementById('showBtn' + id).innerText = ' Göster'
+                current.className = 'fas fa-angle-double-down';
+            }
+        }
+    </script>
+
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.datepicker').datepicker()
+        });
+    </script>
+
+    <script>
+        function initProcessOrderModal(orderId, orderNumber) {
+            document.getElementById('orderIdContainer').value = orderId;
+            const modalUI = document.getElementById('modal');
+            modalUI.innerHTML = "";
+            modalUI.innerHTML = `<div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h4 class="modal-title">Sipariş Durumu Değiştirme</h4>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+            <div class="modal-body">
+              <p>${orderNumber} numaralı siparişiniz muhasebede <text style="color:green;font-size:larger;font-weight:bold;">işlenmiş</text> olarak işaretlenecek. İşlemi onaylarsanız bu sipariş muhasebeye aktarılmaya çalışılmayacak. İşlemi onaylıyor musunuz?</p>
+            </div>
+            <div class="modal-footer justify-content-between">
+              <button type="button" class="btn btn-default" data-dismiss="modal">İptal</button>
+              <button type="button" class="btn btn-primary" onclick="markOrderAsProcessed(${orderId})" >İşlemi Onayla</button>
+            </div>
+          </div>
+        </div>`;
+            $('#modal').modal('show');
+        }
+
+        function intiUnprocessOrderModal(orderId, orderNumber) {
+            document.getElementById('orderIdContainer').value = orderId;
+            const modalUI = document.getElementById('modal');
+            modalUI.innerHTML = "";
+            modalUI.innerHTML = `<div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h4 class="modal-title">Sipariş Durumu Değiştirme</h4>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+            <div class="modal-body">
+              <p>${orderNumber} numaralı siparişiniz muhasebede <text style="color:red;font-size:larger;font-weight:bold;">işlenmedi</text> olarak işaretlenecek. İşlemi onaylarsanız bu sipariş muhasebeye aktarılmaya çalışılmayacak. İşlemi onaylıyor musunuz?</p>
+            </div>
+            <div class="modal-footer justify-content-between">
+              <button type="button" class="btn btn-default" data-dismiss="modal">İptal</button>
+              <button type="button" class="btn btn-primary" onclick="markOrderAsUnprocessed(${orderId})" >İşlemi Onayla</button>
+            </div>
+          </div>
+        </div>`;
+            $('#modal').modal('show');
+        }
+
+        function markOrderAsUnprocessed(orderId) {
+            $.ajax(
+                {
+                    type: 'GET',
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+                    url: 'MarkOrderAsUnprocessed?orderId=' + orderId,
+                    success: function (data, textStatus, xhr) {
+                        if (xhr.status == 200) {
+                            toastr.success(data);
+                            document.getElementById('accountingStatus' + orderId).innerHTML = "";
+                            document.getElementById('accountingStatus' + orderId).innerHTML = `<i class="fa fa-times" style="color: red;"></i>`;
+
+                        }
+                        else {
+                            toastr.error(data);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        toastr.error(xhr.responseText);
+                        console.log(xhr);
+                        console.log(status);
+                        console.log(error);
+                    }
+                });
+            $('#modal').modal('hide');
+
+        }
+
+        function markOrderAsProcessed(orderId) {
+            $.ajax(
+                {
+                    type: 'GET',
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+                    url: 'MarkOrderAsProcessed?orderId=' + orderId,
+                    success: function (data, textStatus, xhr) {
+                        if (xhr.status == 200) {
+                            toastr.success(data);
+                            document.getElementById('accountingStatus' + orderId).innerHTML = "";
+                            document.getElementById('accountingStatus' + orderId).innerHTML = `<i class="fa fa-check" style="color:green;"></i>`;
+                        }
+                        else {
+                            toastr.error(data);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        toastr.error(xhr.responseText);
+                        console.log(xhr);
+                        console.log(status);
+                        console.log(error);
+                    }
+                });
+            $('#modal').modal('hide');
+
+        }
+    </script>
+
+}

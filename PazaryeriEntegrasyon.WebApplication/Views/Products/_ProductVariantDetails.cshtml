@@ -1,0 +1,8 @@
+﻿@model List<PazaryeriEntegrasyon.WebApplication.ViewModels.ProductVariantDetailsVM>
+
+<div id="variantTab">
+    @foreach(var variant in Model)
+{
+    <partial name="_ProductVariantDetailsForVariant" model="variant"> </partial>
+}
+</div>

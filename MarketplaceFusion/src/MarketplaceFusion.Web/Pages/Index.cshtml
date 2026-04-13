@@ -1,0 +1,76 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Control Hub";
+}
+
+<section class="hero">
+    <h1>Marketplace Control Hub</h1>
+    <p>Aktif workspace: <strong>@Model.Snapshot.ActiveWorkspaceName</strong>. API baglantilarini ayri ekranlarda yonet, urunleri pazaryeri bazli cek ve varyant seviyesinde guncelle.</p>
+    <div class="hero-actions">
+        <a class="btn-primary" asp-page="/Workspace/Users">Workspace Yonet</a>
+        <a class="btn-ghost" asp-page="/Operations/Sync">Senkron Ekrani</a>
+    </div>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card">
+        <h3>Trendyol API</h3>
+        <strong>@(Model.Snapshot.TrendyolConnected ? "Bagli" : "Bagli Degil")</strong>
+        <small>@Model.Snapshot.TrendyolApiProductCount API urunu</small>
+    </article>
+    <article class="stat-card">
+        <h3>Hepsiburada API</h3>
+        <strong>@(Model.Snapshot.HepsiburadaConnected ? "Bagli" : "Bagli Degil")</strong>
+        <small>@Model.Snapshot.HepsiburadaApiProductCount API urunu</small>
+    </article>
+    <article class="stat-card">
+        <h3>Kanonik Urun</h3>
+        <strong>@Model.Snapshot.CanonicalProductCount</strong>
+    </article>
+    <article class="stat-card">
+        <h3>Pazaryeri Alias</h3>
+        <strong>@Model.Snapshot.AliasCount</strong>
+    </article>
+    <article class="stat-card">
+        <h3>Cozum Bekleyen Satir</h3>
+        <strong>@Model.Snapshot.UnresolvedLineCount</strong>
+    </article>
+    <article class="stat-card">
+        <h3>ERP'ye Giden Siparis</h3>
+        <strong>@Model.Snapshot.PushedErpOrderCount</strong>
+    </article>
+</section>
+
+<section>
+    <h2>Hizli Erisim</h2>
+    <div class="quick-grid">
+        <a class="quick-link" asp-page="/Connections/Index">Tum API baglanti ayarlari</a>
+        <a class="quick-link" asp-page="/Erp/Connections">Tum ERP baglantilari</a>
+        <a class="quick-link" asp-page="/Erp/Sync">ERP senkron operasyonlari</a>
+        <a class="quick-link" asp-page="/Trendyol/Index">Trendyol merkezi</a>
+        <a class="quick-link" asp-page="/Pools/Trendyol">Trendyol urun havuzu</a>
+        <a class="quick-link" asp-page="/Pools/Hepsiburada">Hepsiburada urun havuzu</a>
+        <a class="quick-link" asp-page="/ApiProducts/Trendyol">Trendyol islem merkezi</a>
+        <a class="quick-link" asp-page="/ApiProducts/Hepsiburada">Hepsiburada islem merkezi</a>
+        <a class="quick-link" asp-page="/Seo/Workbench">SEO workbench</a>
+        <a class="quick-link" asp-page="/Seo/Insights">SEO insights</a>
+        <a class="quick-link" asp-page="/Seo/TransferHub">SEO transfer hub</a>
+    </div>
+</section>
+
+<section>
+    <h2>En Yogun Urunler</h2>
+    <div class="pool-grid">
+        @foreach (var item in Model.Snapshot.LatestPool)
+        {
+            <article class="pool-card">
+                <h4>@item.DisplayName</h4>
+                <p>@item.Brand | @item.ModelCode</p>
+                <small>SKU: @item.CanonicalSku</small>
+                <span>@item.Aliases.Count alias</span> |
+                <a asp-page="/Catalog/Pool">Detay</a>
+            </article>
+        }
+    </div>
+</section>

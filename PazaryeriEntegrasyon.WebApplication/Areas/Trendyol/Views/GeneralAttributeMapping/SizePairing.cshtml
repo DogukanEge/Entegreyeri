@@ -1,0 +1,150 @@
+﻿@using TrendyolClient.Model;
+@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+
+@model PazaryeriEntegrasyon.WebApplication.Areas.Trendyol.ViewModels.GeneralAttributeMappingVM
+
+
+<div class="card card-default">
+    <div class="card-header">
+        Genel Beden Eşleştirme
+    </div>
+    <div class="card-body">
+        @foreach (var category in Model.ProductYCodeDTOs)
+        {
+            Guid guid = Guid.NewGuid();
+            <div class="row"  id="attributePair" row-id="@guid">
+                <div class="col-md-6">
+                    <label class="form-control">
+                        @category.YKod || @category.YTanim
+                    </label>
+                </div>
+
+                @if ((bool)Model.CategoryAttributeDTO.AllowCustom)
+                {
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" />
+                    </div>
+
+                }
+                else
+                {
+                    <div class="col-md-6">
+                        <select class="sizeSelect" style="width:100%;" pair-guid="@guid"
+                                ykod ="@category.YKod" ytanim="@category.YTanim"
+                                attribute-name="@Model.CategoryAttributeDTO.Attribute.Name" attribute-id="@Model.CategoryAttributeDTO.Attribute.Id">
+                            <option></option>
+                            @foreach (var item in Model.CategoryAttributeDTO.AttributeValues)
+                            {
+                                <option value="@item.Id">@item.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                }
+            </div>
+        }
+        @Html.PagedListPager((IPagedList)Model.ProductYCodeDTOs, page => Url.Action("SizePairing", "GeneralAttributeMapping", new { pageNumber = page }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+
+
+
+        <button value="Kaydet" class="btn btn-block btn-primary" onclick="saveGeneralAttributeMapping()">Kaydet </button>
+    </div>
+</div>
+
+
+@section Styles{
+    <link href="~/plugins/select2/css/select2.min.css" rel="stylesheet" />
+
+}
+@section Scripts{
+
+    <script src="~/plugins/select2/js/select2.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $(".sizeSelect").select2({
+                allowClear: true,
+                tags: false,
+                placeholder: "Değer Seçiniz...",
+                language: "tr"
+            });
+        });
+    </script>
+
+    <script>
+        function saveGeneralAttributeMapping() {
+            let pairRows = document.querySelectorAll("#attributePair");
+            let pairings = new Array();
+            var urlParams = new URLSearchParams(window.location.search);
+
+            pairRows.forEach((element) => {
+                let currentSelect = element.querySelector('select');
+                if (currentSelect) {
+                    var selectedItems = $(currentSelect).select2('data');
+                    if (selectedItems.length) {
+                        if (selectedItems[0].text) {
+                            let pair = {};
+                            pair.CategoryId = urlParams.get('categoryId');
+                            pair.AttributeValueName = currentSelect.selectedOptions[0].text;
+                            pair.AttributeValue = currentSelect.value;
+                            pair.RowGuid = currentSelect.getAttribute('pair-guid');
+                            pair.AttributeName = currentSelect.getAttribute("attribute-name");
+                            pair.AttributeId = currentSelect.getAttribute("attribute-id");
+                            pair.XKod = currentSelect.getAttribute("xkod");
+                            pair.YKod = currentSelect.getAttribute("ykod");
+                            pair.YTanim = currentSelect.getAttribute("ytanim");
+                            pair.XTanim = currentSelect.getAttribute("xtanim");
+                            pairings.push(pair);
+                        }
+                    }
+                }
+            });
+
+            console.log(pairings);
+
+            $.ajax(
+                {
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+                    url: 'SavePairing',
+                    data: JSON.stringify(pairings),
+                    success: function (data, textStatus, xhr) {
+                        if (xhr.status == 201) {
+                            toastr.success(data.resultHTML);
+                            data.variantRowGuid.forEach((row) => {
+                                document.querySelector("div[row-id='" + row + "']").remove();
+                            });
+                        }
+                        else if (xhr.status == 207) {
+                            toastr.warning(data.resultHTML);
+                            data.variantRowGuid.forEach((row) => {
+                                document.querySelector("div[row-id='" + row + "']").remove();
+                            });
+                        }
+
+                        else {
+                            toastr.error(data);
+                            data.variantRowGuid.forEach((row) => {
+                                document.querySelector("div[row-id='" + row + "']").remove();
+                            });
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log(xhr);
+                        console.log(status);
+                        console.log(error);
+                        toastr.error(xhr.responseText);
+                    }
+                });
+        }
+    </script>
+}

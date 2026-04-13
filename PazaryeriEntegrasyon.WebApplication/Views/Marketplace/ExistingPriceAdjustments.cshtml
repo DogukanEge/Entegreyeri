@@ -1,0 +1,185 @@
+﻿@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+@using PazaryeriEntegrasyon.WebApplication.Util;
+@using PazaryeriEntegrasyon.WebApplication.Data.Constants;
+@model IPagedList<PazaryeriEntegrasyon.WebApplication.Models.MarketplaceProductPrice>
+@{
+    ViewData["Title"] = "Orders";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Filltrele</h3>
+    </div> <!-- /.card-body -->
+    <div class="card-body">
+        <form asp-controller="Marketplace" asp-action="ExistingPriceAdjustments" method="post">
+            <div class="row">
+                <div class="col-md-6">
+                    <input type="text" class="form-control" placeholder="ürün barkodu" id="searchTxtBox" value="@ViewBag.Search" name="search" />
+                </div>
+                <div class="col-md-6">
+                    <select asp-items="Html.GetEnumSelectList<PazaryeriEntegrasyon.WebApplication.Data.Constants.Marketplace>()" id="marketplace" name="marketplace" class="custom-select">
+                        @if (ViewBag.Marketplace == null)
+                        {
+                            <option selected disabled>
+                                Pazaryeri Seçiniz
+                            </option>
+                        }
+                        else
+                        {
+                            <option selected value="@ViewBag.Markeplace">
+                                @((PazaryeriEntegrasyon.WebApplication.Data.Constants.Marketplace)ViewBag.Marketplace)
+                            </option>
+                            <option>
+                                Hepsi
+                            </option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+
+            <div class="row">
+                <div class="col-md-12 mt-2">
+                    <button type="submit" class="btn btn-block btn-outline-primary ">Ara</button>
+                </div>
+            </div>
+        </form>
+    </div><!-- /.card-body -->
+</div>
+
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Fiyat Eşleştirmeleri</h3>
+        <div class="float-right">
+            <div class="input-group input-group-sm">
+            </div>
+        </div>
+    </div>
+    <!-- /.card-header -->
+    <div class="card-body">
+        <div id="tableWrapper" class="dataTables_wrapper dt-bootstrap4">
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                </div>
+                <div class="col-sm-12 col-md-6">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <table class="table table-bordered table-hover" role="grid">
+                        <thead>
+                            <tr role="row">
+                                <th>SKU</th>
+                                <th>Barkod</th>
+                                <th>Ürün</th>
+                                <th>Pazaryeri</th>
+                                <th>Yüzdelik Artış</th>
+                                <th>Satış Fiyatı</th>
+                                <th>Liste Fiyatı</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr mapping-id="@item.Id">
+                                    <td>@item.ProductVariant.ParentProduct.SKU</td>
+                                    <td>@item.ProductVariant.Barcode</td>
+                                    <td>@item.ProductVariant.ParentProduct.Name</td>
+                                    <td>@(EnumHelper<Marketplace>.GetDisplayValue(item.Marketplace))</td>
+                                    @if (item.AdjustmentPercentage != null)
+                                    {
+                                        <td>%@item.AdjustmentPercentage</td>
+                                    }
+                                    else
+                                    {
+                                        <td>@item.AdjustmentPercentage</td>
+                                    }
+                                    <td>@item.SalePrice</td>
+                                    <td>@item.ListPrice</td>
+                                    <td>
+                                        <ul class="list-inline m-0">
+                                            <li class="list-inline-item">
+
+                                                <button class="btn btn-danger btn-sm rounded-0" type="button" data-toggle="tooltip" data-placement="top" title="Kaldır" onclick="removeMapping(@item.Id)">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </li>
+                                            <li class="list-inline-item">
+
+                                                <button class="btn btn-success btn-sm rounded-0" type="button" data-toggle="tooltip" data-placement="top" title="Düzenle"
+                                                        id="priceAdjustment@(item.ProductVariant.Id)" onclick="initPriceAdjustModal(@item.ProductVariant.Id)"
+                                                        data-url="@Url.Action("GetPriceAdjustmentForProduct", "Marketplace", new { productVariantId = item.ProductVariant.Id, marketplace = item.Marketplace})"
+                                                        data-productId="@(item.ProductVariant.Id)">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                            </li>
+                                        </ul>
+
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id='priceModal' class='modal hide fade in'>
+            <div id='priceModalContainer'>
+            </div>
+        </div>
+
+
+        @Html.PagedListPager((IPagedList)Model, page => Url.Action("ExistingPriceAdjustments", "Marketplace", new { pageNumber = page, search = ViewBag.Search, marketplace = ViewBag.Marketplace }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+
+    </div>
+    <!-- /.card-body -->
+</div>
+
+
+@section Scripts{
+    <script>
+        function initPriceAdjustModal(productVariantId) {
+            var url = $('#priceAdjustment' + productVariantId).data('url');
+            $.get(url, function (data) {
+                $('#priceModalContainer').html(data);
+                $('#priceModal').modal('show');
+            });
+        };
+    </script>
+
+    <script>
+        function removeMapping(mappingId) {
+            $.ajax(
+                {
+                    type: 'GET',
+                    url: 'RemovePriceAdjustmentForProduct?mappingId=' + mappingId,
+                    success: function (data, textStatus, xhr) {
+                        if (xhr.status == 200) {
+                            toastr.success(data.value);
+                            document.querySelector("tr[mapping-id=\"" + mappingId + "\"]").remove();
+                        }
+                        else {
+                            toastr.error("Eşleştirme bulunamadı");
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log(xhr);
+                        console.log(status);
+                        console.log(error);
+                    }
+                });
+        }
+    </script>
+
+}

@@ -1,0 +1,225 @@
+﻿@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+@model IPagedList<PazaryeriEntegrasyon.WebApplication.Models.Product>
+@{
+    ViewData["Title"] = "Configration";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="row mb-2 ml-1">
+    <a asp-area="Trendyol" asp-controller="YellowList" asp-action="List" class="btn btn-primary justify-content-end"> <i class="fas fa-list"></i> Listeyi Görüntüle</a>
+    <button type="button" class="btn btn-success justify-content-end ml-2" id="sendData"> <i class="fas fa-paper-plane"></i> Gönder</button>
+    <button type="button" class="btn btn-warning justify-content-end ml-2" id="exportExcelButton"> <i class="fas fa-file-export"></i>Excel Aktar</button>
+</div>
+<div id="excelCard" class="card card-secondary" style="display:none;">
+    <div class="card-header ui-sortable-handle" style="cursor: move;">
+        <h3 class="card-title">
+            <span class="fas fa-file"></span>  Excel Aktar
+        </h3>
+        <div class="card-tools">
+            <button type="button" class="btn btn-sm" data-card-widget="collapse" data-toggle="tooltip" title="Collapse">
+                <i class="fas fa-minus"></i>
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <form asp-controller="YellowList" asp-action="ExportExcelFile" asp-area="Trendyol" method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="formFile" class="form-label">Lütfen Dosya Seçiniz</label> <br />
+                <input type="file" id="formFile" name="excelFile">
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="true" name="isTransfer" id="flexCheckDefault" checked>
+                <label class="form-check-label" for="flexCheckDefault">
+                    Aktar (silme işlemi için tiki kaldırınız.)
+                </label>
+            </div>
+            <button type="submit" formmethod="post" class="btn btn-success"><span class="fas fa-paper-plane"></span> Aktar</button>
+        </form>
+    </div>
+</div>
+<div class="card">
+    <div class="card-header ui-sortable-handle" style="cursor: move;">
+        <h3 class="card-title">
+            Filtrele
+        </h3>
+        <div class="card-tools">
+            <button type="button" class="btn btn-sm" data-card-widget="collapse" data-toggle="tooltip" title="Collapse">
+                <i class="fas fa-minus"></i>
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <form asp-controller="YellowList" asp-action="Index" method="get">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group form-inline">
+                        <div class="col-md-2">
+                            <label for="exampleInputEmail1" class="float-left">Ürün Kodu</label>
+                        </div>
+                        <div class="col-md-10">
+                            <input class="form-control" name="sku" placeholder="Ürün Kodu" value="@ViewBag.FilterSKU" style="width:90%">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12 text-end">
+                    <button type="submit" formmethod="post" id="singlebutton" name="singlebutton" class="btn btn-primary"> <i class="fas fa-search"></i> Arama</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Ürün Varyantları</h3>
+    </div>
+    <!-- /.card-header -->
+    <div class="card-body">
+        <div id="tableWrapper" class="dataTables_wrapper dt-bootstrap4">
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                </div>
+                <div class="col-sm-12 col-md-6">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <table class="table table-bordered table-hover" role="grid">
+                        <thead>
+                            <tr role="row">
+                                <th width="10%"></th>
+                                <th width="15%">SKU</th>
+                                <th width="25%">İsim</th>
+                                <th width="15%">Kategori Kod</th>
+                                <th width="10%">Kategori</th>
+                                <th>Marka</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span data-toggle="collapse" data-target="#collapse@(item.Id)" class="btn btn-info btn-flat accordion-toggle" onclick="showHideClicked(@item.Id)">
+                                                <i class="fas fa-angle-double-down" id="showBtn@(item.Id)"> Göster</i>
+                                            </span>
+                                        </td>
+                                        <td>@item.SKU</td>
+                                        <td>@item.Name</td>
+                                        <td>@item.Category.KorgunKod</td>
+                                        <td>@item.Category.Name</td>
+                                        <td>@item.KorgunBrand.Name</td>
+                                        <td>
+                                            <input type="checkbox" onClick="toggleAll(this)" /> Hepsini Seç<br />
+                                        </td>
+
+                                    </tr>
+                                    <tr>
+                                        <td colspan="7" class="hiddenRow">
+                                            <div class="accordian-body collapse" id="collapse@(item.Id)">
+                                                @if (item.ProductVariants != null)
+                                                {
+                                                    <table class="table table-bordered table-hover" role="grid" style="width:100%">
+                                                        <thead>
+                                                            <tr role="row">
+                                                                <th>Resim</th>
+                                                                <th>Barkod</th>
+                                                                <th>Renk Kod</th>
+                                                                <th>Renk Tanım</th>
+                                                                <th>Beden Kod</th>
+                                                                <th>Beden Tanım</th>
+                                                                <th></th>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var variant in item.ProductVariants)
+                                                            {
+                                                                var q = variant.ProductPictures.OrderBy(o => o.DisplayOrder).ToList();
+                                                                var ff = variant.ProductPictures.OrderBy(o => o.DisplayOrder).FirstOrDefault();
+                                                                string src = variant.ProductPictures.OrderBy(o => o.DisplayOrder).FirstOrDefault() != null ? variant.ProductPictures.OrderBy(o => o.DisplayOrder).FirstOrDefault().URL : "notfound";
+                                                                <tr>
+                                                                    <td><img src="@src" height="120" width="90" loading="lazy" /></td>
+                                                                    <td>@variant.Barcode</td>
+                                                                    <td>@variant.XKod</td>
+                                                                    <td>@variant.XTanim</td>
+                                                                    <td>@variant.YKod</td>
+                                                                    <td>@variant.YTanim</td>
+                                                                    <td><input type="checkbox" name="variant" value="@variant.Id"> Seç<br /></td>
+                                                                </tr>
+
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- /.card-body -->
+</div>
+
+@section Scripts{
+    <script>
+        $(document).ready(function () {
+            $("#exportExcelButton").click(function () {
+                $("#excelCard").fadeToggle();
+            });
+        });
+    </script>
+    <script>
+        function toggleAll(source) {
+            checkboxes = document.getElementsByName('variant');
+            for (var i = 0, n = checkboxes.length; i < n; i++) {
+                checkboxes[i].checked = source.checked;
+            }
+        }
+
+    </script>
+    <script>
+        $(document).ready(function () {
+            $(document).on('click', '#sendData', function (e) {
+                e.preventDefault();
+                var variantsId = [];
+                $(":checkbox:checked").each(function (i) {
+                    if ($(this).val() !== "on") {
+                        variantsId.push($(this).val());
+                    }
+                });
+                var dataToSend = {
+                    VariantsId: variantsId
+                };
+                $.ajax({
+                    type: "POST",
+                    url: '/Trendyol/YellowList/InsertYellowList',
+                    data: dataToSend,
+                    success: function (data) {
+                        toastr.success('Veriler başarıyla kaydedildi.');
+                    }
+                });
+            });
+        });
+    </script>
+    <script>
+        function showHideClicked(id) {
+            let current = document.getElementById('showBtn' + id);
+            if (current.innerText === ' Göster') {
+                document.getElementById('showBtn' + id).innerText = ' Sakla';
+                current.className = 'fas fa-angle-double-right';
+            }
+            else {
+                document.getElementById('showBtn' + id).innerText = ' Göster'
+                current.className = 'fas fa-angle-double-down';
+            }
+        }
+    </script>
+}

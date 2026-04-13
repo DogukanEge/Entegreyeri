@@ -1,0 +1,176 @@
+﻿@{
+    ViewData["Title"] = "RequestHistory";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+@using PazaryeriEntegrasyon.WebApplication.Util;
+@using PazaryeriEntegrasyon.WebApplication.Data.Constants;
+
+@model IPagedList<PazaryeriEntegrasyon.WebApplication.Models.MarketplaceRequestResult>
+
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Filltrele</h3>
+    </div>
+    <div class="card-body">
+        <form asp-controller="System" asp-action="RequestHistory" method="post">
+            <div class="row">
+                <div class="col-md-12">
+                    <input type="text" class="form-control" placeholder="SKU/Barkod" id="searchTxtBox" value="@ViewBag.Search" name="search" />
+                </div>
+                <div class="col-md-12 pt-2">
+                    <select asp-items="Html.GetEnumSelectList<PazaryeriEntegrasyon.WebApplication.Data.Constants.Marketplace>()" id="marketplace" name="marketplace" class="custom-select">
+                        @if (ViewBag.Marketplace == null)
+                        {
+                            <option selected disabled>
+                                Pazaryeri Seçiniz
+                            </option>
+                        }
+                        else
+                        {
+                            <option selected value="@ViewBag.Markeplace">
+                                @((PazaryeriEntegrasyon.WebApplication.Data.Constants.Marketplace)ViewBag.Marketplace)
+                            </option>
+                            <option>
+                                Hepsi
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-12 pt-2">
+                    <select asp-items="Html.GetEnumSelectList<PazaryeriEntegrasyon.WebApplication.Data.Constants.ProcessedAction>()" id="processedAction" name="processedAction" class="custom-select">
+                        @if (ViewBag.ProcessedAction == null)
+                        {
+                            <option selected disabled>
+                                Gerçekleştirilen İşlem
+                            </option>
+                        }
+                        else
+                        {
+                            <option selected value="@ViewBag.ProcessedAction">
+                                @(EnumHelper<ProcessedAction>.GetDisplayValue(ViewBag.ProcessedAction))
+                            </option>
+                            <option>
+                                Hepsi
+                            </option>
+                        }
+                    </select>
+                </div>                
+            </div>
+            <div class="row">
+                <div class="col-md-12 mt-2">
+                    <button type="submit" class="btn btn-block btn-outline-primary ">Ara</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">İstek Geçmişleri</h3>
+    </div>
+    <!-- /.card-header -->
+    <div class="card-body">
+        <div id="tableWrapper" class="dataTables_wrapper dt-bootstrap4">
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                </div>
+                <div class="col-sm-12 col-md-6">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <table class="table table-bordered table-hover" role="grid">
+                        <thead>
+                            <tr role="row">
+                                <th width="10%"></th>
+                                <th width="10%">#MID</th>
+                                <th width="25%">Pazaryeri</th>
+                                <th width="15%">Durum</th>
+                                <th width="10%">Oluşturulma Tarihi</th>
+                                <th width="10%">Son Kontrol Tarihi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var request in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <span data-toggle="collapse" data-target="#collapse@(request.Id)" class="btn btn-info btn-flat accordion-toggle" onclick="showHideClicked(@request.Id)">
+                                            <i class="fas fa-angle-double-down" id="showBtn@(request.Id)"> Göster</i>
+                                        </span>
+                                    </td>
+                                    <td>@request.RequestIDForChecks</td>
+                                    <td>@(EnumHelper<Marketplace>.GetDisplayValue(request.MarketPlace))</td>
+                                    <td>@(EnumHelper<RequestStatus>.GetDisplayValue(request.Status))</td>
+                                    <td>@request.CreationDate</td>
+                                    <td>@request.LatsCheckDate</td>
+
+                                </tr>
+                                <tr>
+                                    <td colspan="6" class="hiddenRow">
+                                        <div class="accordian-body collapse" id="collapse@(request.Id)">
+                                            <table class="table table-bordered table-hover" role="grid" style="width:100%">
+                                                <thead>
+                                                    <tr role="row">
+                                                        <th>SKU</th>
+                                                        <th>İsim</th>
+                                                        <th>Barkod</th>
+                                                        <th>Durum</th>
+                                                        <th>İşlem</th>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var item in request.MarketplaceRequestItems)
+                                                    {
+
+                                                        <tr>
+                                                            <td>@item.Product.SKU</td>
+                                                            <td>@item.Product.Name</td>
+                                                            <td>@item.ProductVariant.Barcode</td>
+                                                            <td>@item.Result</td>
+                                                            <td>@(EnumHelper<ProcessedAction>.GetDisplayValue(item.ProcessedAction))</td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        @Html.PagedListPager((IPagedList)Model, page => Url.Action("RequestHistory", "System", new { pageNumber = page, search = ViewBag.Search, marketplace = ViewBag.Marketplace, processedAction = ViewBag.ProcessedAction }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+    </div>
+    <!-- /.card-body -->
+</div>
+
+@section Scripts{
+    <script>
+        function showHideClicked(id) {
+            let current = document.getElementById('showBtn' + id);
+            if (current.innerText === ' Göster') {
+                document.getElementById('showBtn' + id).innerText = ' Sakla';
+                current.className = 'fas fa-angle-double-right';
+            }
+            else {
+                document.getElementById('showBtn' + id).innerText = ' Göster'
+                current.className = 'fas fa-angle-double-down';
+            }
+        }
+    </script>
+}

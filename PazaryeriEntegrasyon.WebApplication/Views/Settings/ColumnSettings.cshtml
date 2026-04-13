@@ -1,0 +1,104 @@
+﻿@model ColumnMapping
+@using PazaryeriEntegrasyon.WebApplication.Data.Constants;
+
+@{
+    ViewData["Title"] = "ColumnSettings";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<form asp-controller="Settings" asp-action="SaveColumnMapping" method="post">
+
+    <div class="card card-default">
+        <div class="card-header">
+            Eşleştirmeler
+        </div>
+
+        <div class="card-body">
+            <div class="form-group row">
+                <label asp-for="BrandColumn" class="col-sm-2 col-form-label"></label>
+                <select asp-for="BrandColumn" asp-items="Html.GetEnumSelectList<BrandColumn>()" class="custom-select">
+                    <option selected disabled>
+                        Marka Sütununuzu Seçiniz
+                    </option>
+                </select>
+                <span asp-validation-for="BrandColumn" class="text-danger"></span>
+
+            </div>
+
+            <div class="form-group row">
+                <label asp-for="CategoryColumn" class="col-sm-2 col-form-label"></label>
+                <select asp-for="CategoryColumn" asp-items="Html.GetEnumSelectList<CategoryColumn>()" class="custom-select">
+                    <option selected disabled>
+                        Kategori Sütununuzu Seçiniz
+                    </option>
+                </select>
+                <span asp-validation-for="CategoryColumn" class="text-danger"></span>
+
+            </div>
+
+
+            <div class="form-group row">
+                <label asp-for="PictureMapColumn" class="col-sm-2 col-form-label"></label>
+                <select asp-for="PictureMapColumn" asp-items="Html.GetEnumSelectList<PictureMapColumn>()" class="custom-select">
+                    <option selected disabled>
+                        Resim eşleştirme Sütununuzu Seçiniz
+                    </option>
+                </select>
+                <span asp-validation-for="PictureMapColumn" class="text-danger"></span>
+
+            </div>
+
+
+            @*<div class="form-group row">
+            <label asp-for="ListPriceColumn" class="col-sm-2 col-form-label"></label>
+            <select asp-for="ListPriceColumn" asp-items="Html.GetEnumSelectList<PriceColumn>()" class="custom-select">
+                <option selected disabled>
+                    Liste Fiyatınızı Seçiniz
+                </option>
+            </select>
+            <span asp-validation-for="ListPriceColumn" class="text-danger"></span>
+
+        </div>
+
+        <div class="form-group row">
+            <label asp-for="SalePriceColumn" col-sm-2 col-form-label"></label>
+            <select asp-for="SalePriceColumn" asp-items="Html.GetEnumSelectList<PriceColumn>()" class="custom-select">
+                <option selected disabled>
+                    Satış Fiyatınızı Seçiniz
+                </option>
+            </select>
+            <span asp-validation-for="SalePriceColumn" class="text-danger"></span>
+
+        </div>*@
+
+            @Html.HiddenFor(x => x.Id)
+            <button type="submit" value="Kaydet" class="btn btn-block btn-primary" onclick="blockUI()">Kaydet </button>
+
+        </div>
+    </div>
+</form>
+
+
+@section Scripts{
+    <script src="~/lib/jquery-validation/dist/jquery.validate.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script>
+    <script src="~/js/jquery.blockUI.js"></script>
+
+    <script type="text/javascript">
+        function blockUI() {
+            $.blockUI({
+                baseZ: 9000,
+                message: '<h1><img src="/img/loader.gif" /> <br/>Marka ve kategorileriniz alınıyor. Lütfen sayfadan ayrılmayınız!!!</h1>',
+                css: {
+                    border: 'none',
+                    padding: '15px',
+                    backgroundColor: '#000',
+                    '-webkit-border-radius': '10px',
+                    '-moz-border-radius': '10px',
+                    opacity: .9,
+                    color: '#fff',
+                }
+            });
+        }
+    </script>
+}

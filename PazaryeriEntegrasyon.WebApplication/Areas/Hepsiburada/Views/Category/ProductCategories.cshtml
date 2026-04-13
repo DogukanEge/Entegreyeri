@@ -1,0 +1,336 @@
+﻿@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+@model X.PagedList.StaticPagedList<PazaryeriEntegrasyon.WebApplication.Models.Product>
+
+
+<div class="card">
+    <div class="card-header ui-sortable-handle" style="cursor: move;">
+        <h3 class="card-title">
+            Filtrele
+        </h3>
+        <div class="card-tools">
+            <button type="button" class="btn btn-sm" data-card-widget="collapse" data-toggle="tooltip" title="Collapse">
+                <i class="fas fa-minus"></i>
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <form asp-controller="Category" asp-area="Hepsiburada" asp-action="ProductCategories" method="get">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group form-inline">
+                        <div class="col-md-2">
+                            <label for="exampleInputEmail1" class="float-left">Kategori</label>
+                        </div>
+                        <div class="col-md-10">
+                            @await Component.InvokeAsync("CategorySelectList", new { preSelectedValue = ViewBag.FilterCategory })
+                        </div>
+                    </div>
+
+                    <div class="form-group form-inline">
+                        <div class="col-md-2">
+                            <label for="exampleInputEmail1" class="float-left">Ürün Kodu</label>
+                        </div>
+                        <div class="col-md-10">
+                            <input class="form-control" name="sku" placeholder="Ürün Kodu" value="@ViewBag.FilterSKU" style="width:90%">
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="checkbox">
+                            <label for="outOfStockCheck">
+                                Stokta Olmayanları Gizle
+                                @if (ViewBag.HideOutOfStock == "on")
+                                {
+                                    <input id="outOfStockCheck" type="checkbox" data-val="true" name="hideOutOfStock" checked />
+                                }
+                                else
+                                {
+                                    <input id="outOfStockCheck" type="checkbox" name="hideOutOfStock" data-val="true" />
+
+                                }
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group form-inline">
+                        <div class="col-md-2">
+                            <label for="exampleInputEmail1">Marka</label>
+                        </div>
+                        <div class="col-md-10">
+                            @await Component.InvokeAsync("BrandSelectList", new { preSelectedValue = ViewBag.FilterBrand })
+                        </div>
+                    </div>
+
+                    <div class="form-group form-inline">
+                        <div class="col-md-2">
+                            <label for="exampleInputEmail1">Barkod</label>
+                        </div>
+                        <div class="col-md-10">
+                            <input class="form-control" name="barcode" placeholder="Barkod" value="@ViewBag.FilterBarcode" style="width:90%">
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="col-md-12 text-center">
+                    <button type="submit" formmethod="post" id="singlebutton" name="singlebutton" class="btn btn-primary"> <i class="fas fa-search"></i> Arama</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Hepsiburada Ürün Bazlı Kategori</h3>
+        <div class="float-right">
+        </div>
+
+    </div>
+    <!-- /.card-header -->
+    <div class="card-body">
+        <div id="tableWrapper" class="dataTables_wrapper dt-bootstrap4">
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                </div>
+                <div class="col-sm-12 col-md-6">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <table class="table table-bordered table-hover table-striped" role="grid">
+                        <thead>
+                            <tr role="row">
+                                <th width="13%">SKU</th>
+                                <th>Resim</th>
+                                <th>İsim</th>
+                                <th>Mevcut Kategori</th>
+                                <th>Hepsiburada Kategori</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                string imgSrc = "notfound";
+
+                                var variantWithImages = item.ProductVariants.Where(o => o.ProductPictures.Count() > 0).FirstOrDefault();
+
+                                if (variantWithImages != null)
+                                {
+                                    imgSrc = variantWithImages.ProductPictures.OrderBy(o => o.DisplayOrder).First().URL;
+                                }
+
+                                var categoryMatchId = Guid.NewGuid();
+
+                                <tr id="categoryMapping" match-id="@categoryMatchId">
+                                    <td>@item.SKU</td>
+                                    <td><img loading="lazy" src="@imgSrc" width="80px" class="img-fluid" /></td>
+                                    <td>@item.Name</td>
+                                    <td>@item.Category.Name</td>
+                                    <td>
+                                        <select class="categorySelect" id="krgn@(item.Id)" korgun-category-id="@item.Id" style="width: 100%" product-id="@item.Id" product-sku="@item.SKU" pair-guid="@categoryMatchId" onkeyup="doDelayedSearch(this.value)">
+                                        </select>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        @Html.PagedListPager((IPagedList)Model, page => Url.Action("ProductCategories", "Category", new
+        {
+            pageNumber = page,
+            hideOutOfStock = ViewBag.HideOutOfStock,
+            brandSelect = ViewBag.FilterBrand,
+            categorySelect = ViewBag.FilterCategory,
+            barcode = ViewBag.FilterBarcode,
+            sku = ViewBag.FilterSKU
+        }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+
+        <button value="Kaydet" class="btn btn-block btn-primary" data-toggle="modal" data-target="#confirm-modal">Kaydet </button>
+    </div>
+</div>
+
+
+<div class="modal fade" id="confirm-modal" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Uyarı</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Ürün bazlı kategori kaydetmek ürüne ait mevcut eşleştirmelerin silinmesine neden olacaktır. </p>
+                <p>Onaylıyor musunuz? </p>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Kapat</button>
+                <button type="button" class="btn btn-primary" onclick="saveHepsiburadaCategoryMapping()">Kaydet</button>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+
+
+@section Styles{
+    <link href="~/plugins/select2/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/css/bootstrap4-toggle.min.css" rel="stylesheet">
+}
+
+
+@section Scripts{
+    <script src="~/plugins/select2/js/select2.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/js/bootstrap4-toggle.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $(".categorySelect").select2({
+                tags: false,
+                minimumInputLength: 3,
+                allowClear: true,
+                placeholder: 'Kategori Arama',
+                selectOnClose: true,
+                ajax: {
+                    delay: 1000,
+                    url: 'Search',
+                    data: function (params) {
+                        console.log(params);
+                        console.log(params.term);
+                        var query = {
+                            category: params.term,
+                        }
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data
+                        };
+                    }
+                },
+                templateResult: formatBrand,
+                templateSelection: formatBrandSelection
+            });
+
+            function formatBrand(category) {
+                if (category.loading)
+                    return "Aranıyor...";
+
+                if (!category.name)
+                    toastr.error("Kategori bulunamadı");
+
+                var $container = $(`<div class='select2-result-brand clearfix'>
+                                                <div class='select2-result-category__name'>
+                                                </div>
+                                                <div class='select2-result-category__id' style="display:none;">
+                                                </div>
+                                            </div>`);
+
+                $container.find(".select2-result-category__name").text(category.name);
+                $container.find(".select2-result-category__id").text(category.Id);
+
+                return $container;
+            }
+        });
+
+        function formatBrandSelection(category) {
+            return category.name;
+        }
+
+    </script>
+
+    <script>
+        $(document).ready(function () {
+            $(".attributeSelect").select2({
+                allowClear: true,
+                tags: false,
+                placeholder: "Kategori Seçiniz...",
+                language: "tr"
+            });
+        });
+
+        function hideModal() {
+            $("#confirm-modal").modal('hide');
+        }
+
+
+        function saveHepsiburadaCategoryMapping() {
+            let categoryMapRows = document.querySelectorAll("#categoryMapping");
+            let categoryPairings = new Array();
+
+
+            categoryMapRows.forEach((element) => {
+                let currentSelect = element.querySelector('select');
+                if (currentSelect) {
+                    var selectedItems = $(currentSelect).select2('data');
+                    if (selectedItems.length) {
+                        let pair = {};
+                        pair.ProductId = currentSelect.getAttribute('product-id');
+                        pair.MarketplaceCategoryName = selectedItems[0].name;
+                        pair.MarketplaceCategoryId = currentSelect.value;
+                        pair.ProductSKU = currentSelect.getAttribute('product-sku');
+                        pair.PairGuid = currentSelect.getAttribute('pair-guid');
+                        pair.Marketplace = 20;
+                        categoryPairings.push(pair);
+                    }
+                }
+            });
+
+            $.ajax(
+                {
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+                    url: '/Marketplace/SaveProductBasedCategory',
+                    data: JSON.stringify(categoryPairings),
+                    success: function (data, textStatus, xhr) {
+                        if (xhr.status == 201) {
+                            toastr.success(data.resultHTML);
+                            data.variantRowGuid.forEach((row) => {
+                                document.querySelector("tr[match-id='" + row + "']").remove();
+                            });
+                        }
+                        else if (xhr.status == 207) {
+                            toastr.warning(data.resultHTML);
+                            data.variantRowGuid.forEach((row) => {
+                                document.querySelector("tr[match-id='" + row + "']").remove();
+                            });
+                        }
+
+                        else {
+                            toastr.error(data);
+                            data.variantRowGuid.forEach((row) => {
+                                document.querySelector("tr[match-id='" + row + "']").remove();
+                            });
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log(xhr);
+                        console.log(status);
+                        console.log(error);
+                        toastr.error(xhr.responseText);
+                    }
+                });
+
+            hideModal();
+        }
+
+    </script>
+}

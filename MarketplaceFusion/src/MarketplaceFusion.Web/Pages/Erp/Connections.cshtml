@@ -1,0 +1,48 @@
+@page
+@model MarketplaceFusion.Web.Pages.Erp.ConnectionsModel
+@{
+    ViewData["Title"] = "ERP Baglantilari";
+}
+
+<h1>ERP ve Muhasebe Baglantilari</h1>
+<p>Aktif workspace: <strong>@Model.ActiveWorkspaceName</strong>. Buradan istedigin kadar ERP/muhasebe sistemini baglayabilirsin.</p>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="notice">@Model.Message</div>
+}
+
+<section class="connection-grid">
+    @foreach (var card in Model.Cards)
+    {
+        <article class="connection-card">
+            <header>
+                <h3>@card.DisplayName</h3>
+                <span class="status-chip @(card.IsConfigured ? "ok" : "warn")">@(card.IsConfigured ? "Hazir" : "Eksik")</span>
+            </header>
+
+            @if (card.UpdatedAtUtc is not null)
+            {
+                <p class="soft-text">Son guncelleme (UTC): @card.UpdatedAtUtc.Value.ToString("yyyy-MM-dd HH:mm:ss")</p>
+            }
+
+            <form method="post" asp-page-handler="Save" class="stack-form">
+                <input type="hidden" name="SystemKey" value="@card.SystemKey" />
+
+                <label>Baglanti Adi</label>
+                <input name="DisplayName" value="@card.ConnectionName" />
+
+                <label>Api Key</label>
+                <input name="ApiKey" value="@card.ApiKey" required />
+
+                <label>Api Secret</label>
+                <input name="ApiSecret" value="@card.ApiSecret" required />
+
+                <label>Firma Kodu / Sube Kodu</label>
+                <input name="CompanyCode" value="@card.CompanyCode" required />
+
+                <button class="btn-primary" type="submit">Kaydet</button>
+            </form>
+        </article>
+    }
+</section>

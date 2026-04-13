@@ -1,0 +1,86 @@
+﻿@model List<PazaryeriEntegrasyon.WebApplication.Areas.Admin.DTO.RegisteredUserDTO>
+@{
+    ViewData["Title"] = "RegisteredUsers";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Kayıtlı Kullanıcılar</h3>
+        <div class="float-right">
+            <div class="input-group input-group-sm">
+            </div>
+        </div>
+    </div>
+    <!-- /.card-header -->
+    <div class="card-body">
+        <div id="tableWrapper" class="dataTables_wrapper dt-bootstrap4">
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                </div>
+                <div class="col-sm-12 col-md-6">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <table class="table table-bordered table-hover" role="grid">
+                        <thead>
+                            <tr role="row">
+                                <th>Görüntüle</th>
+                                <th>Id</th>
+                                <th>Email</th>
+                                <th>Username</th>
+                                <th>Roller</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                            <tr>
+                                <td>
+                                    <a asp-area="Admin" asp-action="Edit" asp-controller="Users" asp-route-userId="@item.User.Id" type="button" class="btn btn-info"><i class="fas fa-eye"></i></a>
+                                </td>
+                                    <td>@item.User.Id</td>
+                                    <td>@item.User.Email</td>
+                                    <td>@item.User.UserName</td>
+                                    <td>
+                                        <select class="select2" multiple style="width: 100%;">
+                                            @foreach (var role in item.AppliedRoles)
+                                            {
+                                                <option selected>@role</option>
+                                            }
+                                        </select>
+                                    </td>
+                            </tr>
+
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <!-- /.card-body -->
+</div>
+
+@section Styles {
+    <link href="~/plugins/select2/css/select2.min.css" rel="stylesheet" />
+
+}
+
+
+@section Scripts{
+    <script src="~/plugins/select2/js/select2.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $(".select2").select2({
+                allowClear: false,
+                tags: false,
+                disabled:true
+            });
+        });
+    </script>
+}

@@ -1,0 +1,111 @@
+﻿@using TrendyolClient.Model;
+@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+
+@model IPagedList<PazaryeriEntegrasyon.WebApplication.Models.MarketplaceGeneralMapping>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Trendyol Marka Eşleştirmeleri</h3>
+        <div class="float-right">
+            <div class="input-group input-group-sm">
+                <form asp-controller="Brand" asp-area="Trendyol" asp-action="Paired" method="post">
+                    <div class="input-group input-group-sm">
+                        <input type="text" class="form-control" placeholder="ara..." id="searchTxtBox" value="@ViewBag.Search" name="search" />
+                        <span class="input-group-append">
+                            <button type="submit" class="btn btn-info btn-flat">Ara</button>
+                        </span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- /.card-header -->
+    <div class="card-body">
+        <div id="tableWrapper" class="dataTables_wrapper dt-bootstrap4">
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                </div>
+                <div class="col-sm-12 col-md-6">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <table class="table table-bordered table-hover" role="grid">
+                        <thead>
+                            <tr role="row">
+                                <th>Özellik</th>
+                                <th>Kod</th>
+                                <th>Trendyol Değeri</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var pair in Model)
+                            {
+                                string attributeValue = pair.AttributeCustomValue ?? pair.AttributeValueName;
+                                string kod = "";
+
+                                if (!string.IsNullOrWhiteSpace(pair.XKod))
+                                {
+                                    kod = $"{pair.XKod} || {pair.XTanim}";
+                                }
+                                else
+                                {
+                                    kod = $"{pair.YKod} || {pair.YTanim}";
+                                }
+                            <tr mapping-id=@pair.Id>
+                                <td>@pair.AttributeName</td>
+                                <td>@kod</td>
+                                <td>@attributeValue</td>
+                                <td>
+                                    <div class="btn-group">
+                                        <button class="btn btn-danger" onclick="removeMapping(@pair.Id)"><i class="fas fa-trash-alt"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        @Html.PagedListPager((IPagedList)Model, page => Url.Action("PairedColors", "GeneralAttributeMapping", new { pageNumber = page }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+    </div>
+    <!-- /.card-body -->
+</div>
+
+@section Scripts{ 
+<script>
+    function removeMapping(mappingId) {
+            $.ajax(
+            {
+                type: 'GET',
+                url: 'Remove?mappingId=' + mappingId,
+                success: function (data, textStatus, xhr) {
+                    if (xhr.status == 200) {
+                        toastr.success(data);
+                        document.querySelector("tr[mapping-id=\"" + mappingId + "\"]").remove();
+                    }
+                    else {
+                        toastr.error("Eşleştirme bulunamadı");
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.log(xhr);
+                    console.log(status);
+                    console.log(error);
+                }
+            });
+        }
+    
+</script>
+
+}

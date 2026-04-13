@@ -1,0 +1,64 @@
+﻿@model PazaryeriEntegrasyon.WebApplication.Models.IntegrationConfiguration
+
+
+<div class="card card">
+    <div class="card-header">
+        <h3 class="card-title">Entegrasyon Ayarları</h3>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Integration" asp-action="SaveSettings">
+        <div class="card-body">
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" id="trendyolCheck" asp-for="IsTrendyolActive">
+                <label class="form-check-label" for="trendyolCheck">Trendyol Aktif</label>
+            </div>
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" id="hepsiburadaCheck" asp-for="IsHepsiburadaActive">
+                <label class="form-check-label" for="hepsiburadaCheck">Hepsiburada Aktif</label>
+            </div>
+        </div>
+        <div class="form-group row col-md-8 m-2">
+
+            <div class="input-group date" data-provide="datepicker" data-date-format="dd/mm/yyyy">
+                <input type="text" class="form-control" data-provide="datepicker-inline" placeholder="Bitiş Tarihi" asp-for="EndDate">
+                <div class="input-group-addon">
+                    <span class="glyphicon glyphicon-th"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+        </div>
+    </form>
+</div>
+
+
+<div class="card card">
+    <div class="card-header">
+        <h3 class="card-title">Entegrasyon İşlemleri</h3>
+    </div>
+
+    <form asp-area="Admin" asp-controller="System" asp-action="ResetPictures">
+        <div class="card-footer">
+            <button type="submit" class="btn btn-danger">Ürün Resimlerini Resetle</button>
+        </div>
+    </form>    
+    
+    <form asp-area="Admin" asp-controller="System" asp-action="FetchNewProducts">
+        <div class="card-footer">
+            <button type="submit" class="btn btn-info">Ürün Entegrasyonunu Çalıştır</button>
+        </div>
+    </form>
+</div>
+
+
+
+@section Styles {
+    <link href="~/plugins/bootstrap-datepicker/bootstrap-datepicker.css" rel="stylesheet" />
+}
+
+
+@section Scripts{
+    <script src="~/plugins/bootstrap-datepicker/bootstrap-datepicker.js" charset="iso-8859-9"></script>
+}

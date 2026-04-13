@@ -1,0 +1,66 @@
+@page
+@model MarketplaceFusion.Web.Pages.Trendyol.IndexModel
+@{
+    ViewData["Title"] = "Trendyol Merkezi";
+}
+
+<h1>Trendyol Merkezi</h1>
+<p>Trendyol entegrasyonunu temiz ve kategorize sekilde yonetebilirsin.</p>
+
+<section class="quick-grid">
+    <a class="quick-link" asp-page="/Connections/Trendyol">
+        <strong>1) Baglanti ve Endpoint</strong>
+        <p class="soft-text">ApiKey/ApiSecret/sellerId ile endpoint hazirlama ve probe</p>
+    </a>
+    <a class="quick-link" asp-page="/ApiProducts/Trendyol">
+        <strong>2) Urun Cekme ve Varyant Islem</strong>
+        <p class="soft-text">Trendyol urunlerini cek, barkod/stok/fiyat guncelle</p>
+    </a>
+    <a class="quick-link" asp-page="/Pools/Trendyol">
+        <strong>3) Trendyol Urun Havuzu</strong>
+        <p class="soft-text">Kategori kirilimi ile cekilen urun goruntuleme</p>
+    </a>
+    <a class="quick-link" asp-page="/Seo/Workbench" asp-route-target="Trendyol">
+        <strong>4) SEO Workbench</strong>
+        <p class="soft-text">Trendyol hedefi icin title/description optimize et</p>
+    </a>
+    <a class="quick-link" asp-page="/Seo/Insights">
+        <strong>5) SEO Insights</strong>
+        <p class="soft-text">Rank, CTR, donusum ve aksiyon onerileri</p>
+    </a>
+    <a class="quick-link" asp-page="/Seo/TransferHub" asp-route-target="Trendyol">
+        <strong>6) SEO Transfer Hub</strong>
+        <p class="soft-text">Quality gate ile kuyruk olustur ve yayina al</p>
+    </a>
+</section>
+
+<section class="panel">
+    <h3>Aktif Endpoint Ozeti</h3>
+    @if (Model.Preview is null || Model.Preview.ConnectionMissing || Model.Preview.WorkspaceMissing)
+    {
+        <p>Aktif Trendyol baglantisi yok. Ilk adim olarak baglantiyi tamamla.</p>
+    }
+    else
+    {
+        <table class="alias-table">
+            <tbody>
+                <tr>
+                    <th>SellerId</th>
+                    <td>@Model.Preview.SellerId</td>
+                </tr>
+                <tr>
+                    <th>Product Approved Endpoint</th>
+                    <td><code>@Model.Preview.ProductFilterApprovedEndpoint</code></td>
+                </tr>
+                <tr>
+                    <th>Addresses Probe Endpoint</th>
+                    <td><code>@Model.Preview.SellerAddressesEndpoint</code></td>
+                </tr>
+                <tr>
+                    <th>User-Agent</th>
+                    <td>@Model.Preview.UserAgent</td>
+                </tr>
+            </tbody>
+        </table>
+    }
+</section>

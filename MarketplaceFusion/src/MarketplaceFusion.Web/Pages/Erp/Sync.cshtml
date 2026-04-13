@@ -1,0 +1,67 @@
+@page
+@model MarketplaceFusion.Web.Pages.Erp.SyncModel
+@{
+    ViewData["Title"] = "ERP Senkron";
+}
+
+<h1>ERP Senkron Operasyonlari</h1>
+<p>Siparis, urun, stok ve fiyat aktarimlarini bagli ERP/muhasebe sistemlerine coklu sekilde tetikleyebilirsin.</p>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="notice">@Model.Message</div>
+}
+
+<section class="panel">
+    <h3>Operasyonlar</h3>
+    <div class="actions-row">
+        <form method="post" asp-page-handler="Orders">
+            <button class="btn-primary" type="submit">Siparis Aktarimini Calistir</button>
+        </form>
+        <form method="post" asp-page-handler="StockPrice">
+            <button class="btn-primary" type="submit">Urun + Stok + Fiyat Senkronu</button>
+        </form>
+        <form method="post" asp-page-handler="Stock">
+            <button class="btn-ghost" type="submit">Sadece Stok Senkronu</button>
+        </form>
+        <form method="post" asp-page-handler="Price">
+            <button class="btn-ghost" type="submit">Sadece Fiyat Senkronu</button>
+        </form>
+    </div>
+</section>
+
+<section class="panel">
+    <h3>Transfer Loglari</h3>
+    @if (!Model.Logs.Any())
+    {
+        <p>Henuz log olusmadi.</p>
+    }
+    else
+    {
+        <table class="alias-table">
+            <thead>
+                <tr>
+                    <th>Tarih (UTC)</th>
+                    <th>Sistem</th>
+                    <th>Operasyon</th>
+                    <th>Referans</th>
+                    <th>Durum</th>
+                    <th>Mesaj</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var log in Model.Logs)
+                {
+                    <tr>
+                        <td>@log.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td>@log.SystemKey</td>
+                        <td>@log.OperationType</td>
+                        <td>@log.ReferenceNumber</td>
+                        <td>@(log.Success ? "Basarili" : "Hatali")</td>
+                        <td>@log.Message</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>

@@ -1,0 +1,466 @@
+﻿@model PazaryeriEntegrasyon.WebApplication.ViewModels.ProductDetailsVM
+
+<div class="card">
+    <div class="card-header ui-sortable-handle" style="cursor: move;">
+        <h3 class="card-title">
+            <i class="fas fa-info-circle mr-1"></i>
+            Ürün Bilgileri
+        </h3>
+        <div class="card-tools float-right">
+            <button type="button" class="btn btn-sm" data-card-widget="collapse" data-toggle="tooltip" title="Collapse">
+                <i class="fas fa-minus"></i>
+            </button>
+        </div>
+
+        <div class="row col-md-12">
+            <div class="list-group">
+                <ul class="nav nav-tabs float-left" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="custom-content-below-home-tab" data-toggle="pill" aria-selected="true" data-tab-id="details" onclick="fetchTab(this)">Ürün</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="custom-content-below-profile-tab" data-toggle="pill" aria-selected="false" onclick="fetchTab(this)" data-tab-id="variantDetails" data-url="@Url.Action("ProductVariantDetails", "Products")">Varyant</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="custom-content-below-messages-tab" data-toggle="pill" aria-selected="false" onclick="fetchTab(this)" data-tab-id="derivedProducts" data-url="@Url.Action("DerivedProduct", "Products")">Ürün Türet</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body" id="tabContainer">
+        <div id="detailsTab">
+            <div class="card card-primary card-outline">
+                <div class="card-header ui-sortable-handle" style="cursor: move;">
+                    <h3 class="card-title">
+                        <i class="fas fa-info mr-1"></i>
+                        Ana Ürün
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-sm" data-card-widget="collapse" data-toggle="tooltip" title="Collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label asp-for="Product.Name">İsim</label>
+                        <input class="form-control" asp-for="Product.Name" disabled />
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Product.SKU">SKU</label>
+                        <input class="form-control" asp-for="Product.SKU" disabled />
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Product.Unit">Birim</label>
+                        <input class="form-control" asp-for="Product.Unit" disabled />
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Product.VatRate">Vergi Oranı</label>
+                        <input class="form-control" asp-for="Product.VatRate" disabled />
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Product.Category">Kategori</label>
+                        <select class="categorySelect" style="width:100%">
+                            <option selected disabled>@Model.Product.Category.Name</option>
+                            @foreach (var category in Model.Categories)
+                            {
+                                <option value="@category.Id">@category.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Product.KorgunBrand">Marka</label>
+                        <input class="form-control" asp-for="Product.KorgunBrand.Name" disabled />
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Product.CurrencyType">Para Birimi</label>
+                        <input class="form-control" asp-for="Product.CurrencyType" disabled />
+                    </div>
+
+                    <div class="float-right">
+                        <button class="btn btn-primary btn-sm float-right" onclick="updateProduct()">
+                            <i class="far fa-save"></i>
+                            Kaydet
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<div id='priceModal' class='modal hide fade in'>
+    <div id='priceModalContainer'>
+    </div>
+</div>
+
+
+@section Styles{
+    <link href="~/plugins/select2/css/select2.min.css" rel="stylesheet" />
+
+}
+
+@section Scripts{
+
+    <script src="~/plugins/select2/js/select2.js"></script>
+
+    <script src="~/js/site.js"></script>
+
+    <script>
+        function updateProduct() {
+            var selectedItems = $('.categorySelect').select2('data');
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/Products/UpdateProduct?productId=' + @Model.Product.Id + '&newCategoryId=' + selectedItems[0].element.value,
+                    success: function (data, textStatus, xhr) {
+                        if (data.statusCode == 200) {
+                            toastr.success(data.value);
+                        }
+                        else {
+                            toastr.error(data.value);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log(xhr);
+                        console.log(status);
+                        console.log(error);
+                    }
+                });
+        }
+
+
+
+        $(document).ready(function () {
+            $(".categorySelect").select2({
+                allowClear: true,
+                tags: false,
+            });
+        });
+    </script>
+
+
+    <script>
+    function fetchTab(sender) {
+        let tabContainer = document.getElementById('tabContainer');
+
+        let tabData = sender.getAttribute('data-tab-id');
+
+        let detailsTab = document.getElementById('detailsTab');
+        let derivedTab = document.getElementById('derivedTab');
+        let variantDetailsTab = document.getElementById('variantTab');
+        var url = $(sender).data('url') + "?parentProductId=" + @Model.Product.Id;
+
+        if (tabData == 'variantDetails') {
+            if (derivedTab) {
+                derivedTab.style.display = 'none';
+            }
+
+            if (detailsTab) {
+                detailsTab.style.display = 'none';
+            }
+
+            $.get(url, function (data) {
+                let tabHtml = createElementFromHTML(data);
+                if (variantDetailsTab) {
+                    document.getElementById('variantTab').remove();
+                }
+                document.getElementById('tabContainer').appendChild(tabHtml);
+            });
+
+            document.getElementById('variantTab').style.display = 'block';
+        }
+        else if (tabData == 'derivedProducts') {
+
+            if (variantDetailsTab) {
+                variantDetailsTab.style.display = 'none';
+            }
+
+            if (detailsTab) {
+                detailsTab.style.display = 'none';
+            }
+
+            if (!derivedTab) {
+                $.get(url, function (data) {
+                    let tabHtml = createElementFromHTML(data);
+                    document.getElementById('tabContainer').appendChild(tabHtml);
+                });
+            }
+
+            document.getElementById('derivedTab').style.display = 'block';
+        }
+        else if (tabData == 'details') {
+            if (variantDetailsTab) {
+                variantDetailsTab.style.display = 'none';
+            }
+
+            if (derivedTab) {
+                derivedTab.style.display = 'none';
+            }
+
+            detailsTab.style.display = 'block';
+        }
+    }
+
+        function findAncestor(el, sel) {
+            while ((el = el.parentElement) && !((el.matches || el.matchesSelector).call(el, sel)));
+            return el;
+        }
+
+        function createElementFromHTML(htmlString) {
+            var div = document.createElement('div');
+            div.innerHTML = htmlString.trim();
+            return div.firstChild;
+        }
+
+
+        function barcodeStateChanged() {
+            let barcodeCheckbox = document.getElementById('derived-product-generate-barcode');
+
+            if (barcodeCheckbox.checked) {
+                document.getElementById('derived-product-barcode-group').style.display = 'none';
+            }
+            else {
+                document.getElementById('derived-product-barcode-group').style.display = 'block';
+            }
+        }
+
+        function addPictureRow() {
+            let pictureCardBody = document.getElementById('picture-card-body');
+
+            let rowElement = createElementFromHTML(`<div class="input-group mb-2">
+            <input class="form-control" placeholder="Resim URL" id="pictureUrl">
+            <div class="input-group-append">
+                <button class="btn btn-danger btn-sm" onclick="removePictureRow(this)">
+                    <i class="far fa-trash-alt">Kaldır</i>
+                </button>
+            </div>
+        </div>`);
+
+            pictureCardBody.appendChild(rowElement);
+        }
+
+        function saveDerivedProduct() {
+            let derivedProduct = {};
+            let pictures = [];
+            let pictureUIEl = document.querySelectorAll('#pictureUrl');
+            pictureUIEl.forEach((el) => {
+                console.log(el.value);
+                pictures.push(el.value);
+            });
+
+            derivedProduct.Name = document.getElementById('derived-product-name').value;
+            derivedProduct.Barcode = document.getElementById('derived-product-barcode').value;
+            derivedProduct.GenerateBarcode = document.getElementById('derived-product-generate-barcode').checked;
+            derivedProduct.ParentVariantId = document.getElementById('derived-product-base-product').value;
+            derivedProduct.Description = document.getElementById('derived-product-description').value;
+            derivedProduct.PieceCount = document.getElementById('derived-product-piece').value;
+            derivedProduct.SalePrice = document.getElementById('derived-product-sale-price').value;
+            derivedProduct.ListPrice = document.getElementById('derived-product-list-price').value;
+            derivedProduct.UseCustomPictures = document.getElementById('derived-product-extra-picture').checked;
+            derivedProduct.Pictures = pictures;
+
+            $.ajax(
+                {
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+                    url: '/Products/SaveDerivedProduct',
+                    data: JSON.stringify(derivedProduct),
+                    success: function (data, textStatus, xhr) {
+                        if (data.statusCode == 200) {
+                            toastr.success(data.value);
+
+                            //reset form
+                            document.getElementById('derived-product-name').value = '';
+                            document.getElementById('derived-product-barcode').value = '';
+                            document.getElementById('derived-product-generate-barcode').checked = true;
+                            document.getElementById('derived-product-base-product').value = '';
+                            document.getElementById('derived-product-description').value = '';
+                            document.getElementById('derived-product-piece').value = '';
+                            document.getElementById('derived-product-sale-price').value = '';
+                            document.getElementById('derived-product-list-price').value = '';
+                            document.getElementById('derived-product-extra-picture').checked = false;
+
+                            //barkod girmeyi sıfırla
+                            document.getElementById('derived-product-barcode-group').style.display = 'none';
+
+                            //resimleri sıfırla
+                            let pictureRows = document.querySelectorAll('#pictureUrl');
+                            pictureRows.forEach((row) => {
+                                findAncestor(row, '.input-group').remove();
+                            });
+
+                            let pictureCard = document.getElementById('picture-card');
+                            pictureCard.style.display = 'none';
+                        }
+                        else {
+                            toastr.error(data.value);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        toastr.error(xhr.responseText);
+                        console.log(xhr);
+                        console.log(status);
+                        console.log(error);
+                    }
+                });
+        }
+
+        function removePictureRow(element) {
+            let parentRow = findAncestor(element, '.input-group').remove();
+        }
+
+        function enablePictureUpdate(rowId, sender) {
+            const saveHtml = `<i class="fas fa-save"></i>Kaydet`;
+
+            if (sender.innerHTML == saveHtml) {
+                let pictureUrl = document.getElementById(rowId).value;
+                let pictureId = document.getElementById(rowId).getAttribute('data-id');
+                $.ajax(
+                    {
+                        type: 'GET',
+                        url: '/Products/UpdatePictureUrl?pictureId=' + pictureId + '&pictureUrl=' + pictureUrl,
+                        success: function (data, textStatus, xhr) {
+                            if (data.statusCode == 200) {
+                                toastr.success(data.value);
+                                sender.innerHTML = `<i class="fas fa-retweet"></i>Düzenle`;
+                                document.getElementById(rowId).disabled = true;
+                            }
+                            else {
+                                toastr.error(data.value);
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            console.log(xhr);
+                            console.log(status);
+                            console.log(error);
+                        }
+                    });
+            }
+            else {
+                sender.innerHTML = saveHtml;
+                document.getElementById(rowId).disabled = false;
+            }
+        }
+
+        function pictureCheckChanged() {
+            let checkBox = document.getElementById('derived-product-extra-picture');
+            let pictureCard = document.getElementById('picture-card');
+
+            if (checkBox.checked) {
+                pictureCard.style.display = 'block';
+            }
+            else {
+                pictureCard.style.display = 'none';
+            }
+        }
+
+        function removePicture(pictureId, sender) {
+            $.ajax(
+                {
+                    type: 'GET',
+                    url: '/Products/RemovePicture?pictureId=' + pictureId,
+                    success: function (data, textStatus, xhr) {
+                        if (data.statusCode == 200) {
+                            toastr.success(data.value);
+                            findAncestor(sender, 'tr').remove();
+                        }
+                        else {
+                            toastr.error(data.value);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log(xhr);
+                        console.log(status);
+                        console.log(error);
+                    }
+                });
+        }
+
+        function removeMapping(mappingId) {
+            $.ajax(
+                {
+                    type: 'GET',
+                    url: '/Trendyol/Attribute/Remove?mappingId=' + mappingId,
+                    success: function (data, textStatus, xhr) {
+                        if (xhr.status == 200) {
+                            toastr.success(data);
+                            document.querySelector("tr[mapping-id=\"" + mappingId + "\"]").remove();
+                        }
+                        else {
+                            toastr.error("Eşleştirme bulunamadı");
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log(xhr);
+                        console.log(status);
+                        console.log(error);
+                    }
+                });
+        }
+
+        function removeCategoryMapping(mappingId) {
+            $.ajax(
+                {
+                    type: 'GET',
+                    url: '/Marketplace/RemoveCategoryMapping?mappingId=' + mappingId,
+                    success: function (data, textStatus, xhr) {
+                        if (xhr.status == 200) {
+                            toastr.success(data);
+                            document.querySelector("tr[category-mapping-id=\"" + mappingId + "\"]").remove();
+                        }
+                        else {
+                            toastr.error(data);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log(xhr);
+                        console.log(status);
+                        console.log(error);
+                    }
+                });
+        }
+
+        function removePriceAdjustment(mappingId) {
+            $.ajax(
+                {
+                    type: 'GET',
+                    url: '/Marketplace/RemovePriceAdjustmentForProduct?mappingId=' + mappingId,
+                    success: function (data, textStatus, xhr) {
+                        if (xhr.status == 200) {
+                            toastr.success(data.value);
+                            document.querySelector("tr[mapping-id=\"" + mappingId + "\"]").remove();
+                        }
+                        else {
+                            toastr.error("Eşleştirme bulunamadı");
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log(xhr);
+                        console.log(status);
+                        console.log(error);
+                    }
+                });
+        }
+
+
+        function initPriceAdjustModal(productVariantId) {
+            var url = $('#priceAdjustment' + productVariantId).data('url');
+            $.get(url, function (data) {
+                $('#priceModalContainer').html(data);
+                $('#priceModal').modal('show');
+            });
+        };
+    </script>
+}

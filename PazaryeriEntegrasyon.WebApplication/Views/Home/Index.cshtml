@@ -1,0 +1,291 @@
+﻿@model PazaryeriEntegrasyon.WebApplication.ViewModels.IndexVM;
+
+@{
+    ViewData["Title"] = "Home Page";
+}
+<div class="card">
+    <div class="card-header ui-sortable-handle" style="cursor: move;">
+        <h3 class="card-title">
+            <i class="fas fa-chart-line mr-1"></i>
+            Siparişler
+        </h3>
+        <div class="card-tools">
+            <button type="button" class="btn btn-sm" data-card-widget="collapse" data-toggle="tooltip" title="Collapse">
+                <i class="fas fa-minus"></i>
+            </button>
+            <select class="custom-select-sm" onchange="totalSalesChange(this)">
+                <option selected disabled>Gün Sayısı</option>
+                @for (int i = 0; i < 9; i++)
+                {
+                    <option>@(5*(i+2))</option>
+                }
+            </select>
+        </div>
+    </div><!-- /.card-header -->
+    <div class="card-body">
+        <div class="chart tab-pane active" id="sales-chart" style="position: relative; height: 300px;">
+            <div class="chartjs-size-monitor"><div class="chartjs-size-monitor-expand"><div class=""></div></div><div class="chartjs-size-monitor-shrink"><div class=""></div></div></div>
+            <canvas id="sales-chart-canvas" height="300" style="position: relative; height:40vh; width:80vw;" class="chartjs-render-monitor" width="900"></canvas>
+        </div>
+    </div><!-- /.card-body -->
+</div>
+
+
+<div class="card">
+    <div class="card-header ui-sortable-handle" style="cursor: move;">
+        <h3 class="card-title">
+            <i class="fas fa-money-bill-wave-alt mr-1"></i>
+            Sipariş Tutarları
+        </h3>
+        <div class="card-tools">
+            <button type="button" class="btn btn-sm" data-card-widget="collapse" data-toggle="tooltip" title="Collapse">
+                <i class="fas fa-minus"></i>
+            </button>
+            <select class="custom-select-sm" onchange="saleTotalsChange(this)">
+                <option selected disabled>Gün Sayısı</option>
+                @for (int i = 0; i < 9; i++)
+                {
+                    <option>@(5*(i+2))</option>
+                }
+            </select>
+        </div>
+
+    </div>
+    <div class="card-body">
+        <div class="chart tab-pane active" id="sales-chart" style="position: relative; height: 300px;">
+            <div class="chartjs-size-monitor"><div class="chartjs-size-monitor-expand"><div class=""></div></div><div class="chartjs-size-monitor-shrink"><div class=""></div></div></div>
+            <canvas id="sale-totals-chart" height="300" style="height: 300px; display: block; width: 900px;" class="chartjs-render-monitor" width="900"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header ui-sortable-handle" style="cursor: move;">
+                <h3 class="card-title">
+                    <i class="fas fa-cart-plus mr-1"></i>
+                    Son Siparişler
+                </h3>
+                <div class="card-tools">
+                    <button type="button" class="btn btn-sm" data-card-widget="collapse" data-toggle="tooltip" title="Collapse">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered table-hover table-striped">
+                    <thead>
+                        <tr>
+                            <td>#</td>
+                            <td>Müşteri</td>
+                            <td>Tarih</td>
+                            <td>Tutar</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach(var order in Model.LastOrders)
+                        {
+                            <tr>
+                                <td>@order.Id</td>
+                                <td>@order.Customer.FullName</td>
+                                <td>@order.OrderDate.ToString()</td>
+                                <td>@Math.Round(order.TotalPrice,1) ₺</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>   
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header ui-sortable-handle" style="cursor: move;">
+                <h3 class="card-title">
+                    <i class="fas fa-star mr-1"></i>
+                    En Çok Satanlar
+                </h3>
+                <div class="card-tools">
+                    <button type="button" class="btn btn-sm" data-card-widget="collapse" data-toggle="tooltip" title="Collapse">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered table-hover table-striped">
+                    <thead>
+                        <tr>
+                            <td>SKU</td>
+                            <td>İsim</td>
+                            <td>Adet</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach(var sale in Model.ProductSaleNumbers)
+                        {
+                            <tr>
+                                <td>@sale.Product.SKU</td>
+                                <td>@sale.Product.Name</td>
+                                <td>@sale.NumberOfSold</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+@section Styles
+{
+    <link href="~/plugins/chart.js/Chart.css" rel="stylesheet" />
+}
+@section Scripts{
+    <script src="~/plugins/chart.js/Chart.js"></script>
+
+    <script>
+
+        $(document).ready(() => {
+            prepareSalesChart(10);
+            prepareOrderTotalsChart(10);
+        });
+
+        async function getSalesChartData(numberOfBars) {
+            const raw = await fetch('Home/NumberOfOrders?numberOfBars=' + numberOfBars);
+            const result = await raw.json();
+            return result;
+        }
+
+        async function getOrderTotalseChartData(numberOfBars) {
+            const raw = await fetch('Home/OrderTotals?numberOfBars=' + numberOfBars);
+            const result = await raw.json();
+            return result;
+        }
+
+        async function prepareSalesChart(numberOfBars) {
+            const salesChartElement = document.getElementById('sales-chart-canvas').getContext('2d');
+            let data = await getSalesChartData(numberOfBars);
+
+            let dates = data[0].orders.map((element) => {
+                return element[Object.keys(element)[0]];
+            });
+
+
+            let datasets = [];
+
+            data.forEach((marketplace) => {
+                let marketplaceDataset = {};
+
+                marketplaceDataset.label = marketplace.marketplace;
+                marketplaceDataset.data = marketplace.orders.map((element) => {
+                    return element[Object.keys(element)[1]]
+                });
+                marketplaceDataset.fill = false;
+                if (marketplace.marketplace == "Trendyol") {
+                    marketplaceDataset.borderColor = 'rgb(242, 103, 38)';
+                    marketplaceDataset.backgroundColor = 'rgb(242, 103, 38)';
+                }
+                else if (marketplace.marketplace == "Hepsiburada") {
+                    marketplaceDataset.borderColor = 'rgb(247, 148, 28)';
+                    marketplaceDataset.backgroundColor = 'rgb(247, 148, 28)';
+
+                }
+
+                datasets.push(marketplaceDataset);
+            });
+
+
+            const salesChart = new Chart(salesChartElement, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: datasets
+                },
+                options: {
+                    scales: {
+                        yAxes: [{
+                            ticks: {
+                                beginAtZero: true
+                            }
+                        }]
+                    },
+                    fill: false,
+                    responsive: true,
+                    maintainAspectRatio: false
+
+                }
+            });
+        }
+
+        async function prepareOrderTotalsChart(numberOfBars) {
+            const salesChartElement = document.getElementById('sale-totals-chart').getContext('2d');
+            let data = await getOrderTotalseChartData(numberOfBars);
+
+            let dates = data[0].orders.map((element) => {
+                return element[Object.keys(element)[0]];
+            });
+
+
+            let datasets = [];
+
+            data.forEach((marketplace) => {
+                console.log(marketplace);
+                let marketplaceDataset = {};
+
+                marketplaceDataset.label = marketplace.marketplace;
+                marketplaceDataset.data = marketplace.orders.map((element) => {
+                    return element[Object.keys(element)[1]]
+                });
+                marketplaceDataset.fill = false;
+                if (marketplace.marketplace == "Trendyol") {
+                    marketplaceDataset.borderColor = 'rgb(242, 103, 38)';
+                    marketplaceDataset.backgroundColor = 'rgb(242, 103, 38)';
+                }
+                else if (marketplace.marketplace == "Hepsiburada") {
+                    marketplaceDataset.borderColor = 'rgb(247, 148, 28)';
+                    marketplaceDataset.backgroundColor = 'rgb(247, 148, 28)';
+
+                }
+
+                console.log(marketplaceDataset);
+                datasets.push(marketplaceDataset);
+            });
+
+            const salesChart = new Chart(salesChartElement, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: datasets
+                },
+                options: {
+                    scales: {
+                        yAxes: [{
+                            ticks: {
+                                beginAtZero: true
+                            }
+                        }]
+                    },
+                    fill: false,
+                    responsive: true,
+                    maintainAspectRatio: false
+
+                }
+            });
+        }
+
+        function totalSalesChange(element) {
+            let days = element.value;
+            console.log(days);
+            prepareSalesChart(days);
+        }
+
+        function saleTotalsChange(element) {
+            let days = element.value;
+            console.log(days);
+            prepareOrderTotalsChart(days);
+        }
+    </script>
+}

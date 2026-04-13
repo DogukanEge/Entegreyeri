@@ -1,0 +1,41 @@
+@page
+@model MarketplaceFusion.Web.Pages.Operations.SyncModel
+@{
+    ViewData["Title"] = "Sync Operations";
+}
+
+<h1>Sync Operations</h1>
+<p>Akis sirasi: once pazaryeri urunlerini kendi havuzlarina cek, sonra birlesik havuz ve siparis->ERP islemine gec.</p>
+
+<div class="actions-row">
+    <a class="btn-ghost" asp-page="/Pools/Trendyol">0) Trendyol Havuzu (Urun Cek)</a>
+    <a class="btn-ghost" asp-page="/Pools/Hepsiburada">0) Hepsiburada Havuzu (Urun Cek)</a>
+
+    <form method="post" asp-page-handler="Catalog">
+        <button class="btn-primary" type="submit">1) Pazaryeri Urunlerini Birlestir</button>
+    </form>
+
+    <form method="post" asp-page-handler="Orders">
+        <button class="btn-primary" type="submit">2) Siparisleri ERP'ye Aktar</button>
+    </form>
+
+    <a class="btn-ghost" asp-page="/ApiProducts/Trendyol">Trendyol Islem Merkezi</a>
+    <a class="btn-ghost" asp-page="/ApiProducts/Hepsiburada">Hepsiburada Islem Merkezi</a>
+    <a class="btn-ghost" asp-page="/Seo/TransferHub">SEO Transfer Hub</a>
+    <a class="btn-ghost" asp-page="/Erp/Sync">ERP Senkron Operasyonlari</a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="notice">@Model.Message</div>
+}
+
+<div class="sync-output">
+    <h3>Son Sonuclar</h3>
+    <ul>
+        <li>Kanonik urun: @Model.Snapshot.CanonicalProductCount</li>
+        <li>Alias: @Model.Snapshot.AliasCount</li>
+        <li>Cozum bekleyen satir: @Model.Snapshot.UnresolvedLineCount</li>
+        <li>ERP'ye giden siparis: @Model.Snapshot.PushedErpOrderCount</li>
+    </ul>
+</div>

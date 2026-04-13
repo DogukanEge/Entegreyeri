@@ -1,0 +1,259 @@
+﻿@model PazaryeriEntegrasyon.WebApplication.Areas.Trendyol.ViewModels.TrendyolConfigVM
+@{
+    ViewData["Title"] = "Configration";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<form asp-controller="Configuration" asp-area="Trendyol" asp-action="Save" method="post">
+    <div class="card card-default">
+        <div class="card-header">
+            Trendyol Genel Ayarlar
+        </div>
+
+        <div class="card-body">
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <label asp-for="TrendyolConfiguration.APIUsername" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="TrendyolConfiguration.APIUsername" class="form-control" />
+                    <span asp-validation-for="TrendyolConfiguration.APIUsername" class="text-danger"></span>
+
+                </div>
+
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <label asp-for="TrendyolConfiguration.APIPassword" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="TrendyolConfiguration.APIPassword" class="form-control" />
+                    <span asp-validation-for="TrendyolConfiguration.APIPassword" class="text-danger"></span>
+
+                </div>
+
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <label asp-for="TrendyolConfiguration.SupplierId" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    @{
+                        string supId = Model.TrendyolConfiguration.SupplierId != 0 ? Model.TrendyolConfiguration.SupplierId.ToString() : "";
+                        string adjustPerc = Model.TrendyolConfiguration.PriceAdjustmentPercentage != 0 ? Model.TrendyolConfiguration.PriceAdjustmentPercentage.ToString() : "";
+                    }
+                    <input asp-for="TrendyolConfiguration.SupplierId" class="form-control" value="@supId" />
+                    <span asp-validation-for="TrendyolConfiguration.SupplierId" class="text-danger"></span>
+
+                </div>
+
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <label asp-for="TrendyolConfiguration.StoreFrontCode" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="TrendyolConfiguration.StoreFrontCode" class="form-control" />
+                    <span asp-validation-for="TrendyolConfiguration.StoreFrontCode" class="text-danger"></span>
+
+                </div>
+
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <label asp-for="TrendyolConfiguration.ActivityColumn" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <select asp-for="TrendyolConfiguration.ActivityColumn" asp-items="Html.GetEnumSelectList<PazaryeriEntegrasyon.WebApplication.Data.Constants.KorgunOzelKod>()" class="custom-select">
+                        <option selected disabled>
+                            Aktiflik Sütununu Seçiniz
+                        </option>
+                    </select>
+                    <span asp-validation-for="TrendyolConfiguration.ActivityColumn" class="text-danger"></span>
+
+                </div>
+
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <label asp-for="TrendyolConfiguration.ActivityValue" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="TrendyolConfiguration.ActivityValue" class="form-control" />
+                    <span asp-validation-for="TrendyolConfiguration.ActivityValue" class="text-danger"></span>
+
+                </div>
+
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <label asp-for="TrendyolConfiguration.PriceAdjustmentPercentage" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="TrendyolConfiguration.PriceAdjustmentPercentage" class="form-control" value="@adjustPerc" />
+                    <span asp-validation-for="TrendyolConfiguration.PriceAdjustmentPercentage" class="text-danger"></span>
+
+                </div>
+
+            </div>
+
+@*            <div class="form-group row">
+                <div class="col-sm-2">
+                    <label asp-for="TrendyolConfiguration.ShippingProviderId" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+
+                    <select class="custom-select" asp-for="TrendyolConfiguration.ShippingProviderId">
+                        @if (Model.TrendyolConfiguration.ShippingProviderId != 0)
+                        {
+                            <option value="@Model.TrendyolConfiguration.ShippingProviderId" selected>
+                                @Model.TrendyolConfiguration.ShippingProvider
+                            </option>
+                        }
+                        else
+                        {
+                            <option disabled selected>
+                                Kargo Firması Seçiniz
+                            </option>
+
+                        }
+                        @foreach (var provider in Model.ShipmentProviders)
+                        {
+                            <option value="@provider.Id">
+                                @provider.Name
+                            </option>
+                        }
+                    </select>
+                    <span asp-validation-for="TrendyolConfiguration.ShippingProviderId" class="text-danger"></span>
+                </div>
+            </div>*@
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <label asp-for="TrendyolConfiguration.PersonelKod" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="TrendyolConfiguration.PersonelKod" class="form-control" />
+                    <span asp-validation-for="TrendyolConfiguration.PersonelKod" class="text-danger"></span>
+
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <label asp-for="TrendyolConfiguration.KasaName" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="TrendyolConfiguration.KasaName" class="form-control" />
+                    <span asp-validation-for="TrendyolConfiguration.KasaName" class="text-danger"></span>
+
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <label asp-for="TrendyolConfiguration.SaticiKod" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="TrendyolConfiguration.SaticiKod" class="form-control" />
+                    <span asp-validation-for="TrendyolConfiguration.SaticiKod" class="text-danger"></span>
+
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <label asp-for="TrendyolConfiguration.OdemeTipi" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="TrendyolConfiguration.OdemeTipi" class="form-control" />
+                    <span asp-validation-for="TrendyolConfiguration.OdemeTipi" class="text-danger"></span>
+
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <label class="col-form-label">Entegrasyonu Etkinleştir</label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="TrendyolConfiguration.StartIntegration" type="checkbox" class="form-check-input" />
+                    <span asp-validation-for="TrendyolConfiguration.StartIntegration" class="text-danger"></span>
+
+                </div>
+
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <label class="col-form-label" asp-for="TrendyolConfiguration.ProductIntegration"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="TrendyolConfiguration.ProductIntegration" type="checkbox" class="form-check-input" />
+                    <span asp-validation-for="TrendyolConfiguration.ProductIntegration" class="text-danger"></span>
+
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <label class="col-form-label" asp-for="TrendyolConfiguration.EnablePreFix"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="TrendyolConfiguration.EnablePreFix" type="checkbox" class="form-check-input" />
+                    <span asp-validation-for="TrendyolConfiguration.EnablePreFix" class="text-danger"></span>
+
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <label asp-for="TrendyolConfiguration.Prefix" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="TrendyolConfiguration.Prefix" class="form-control" maxlength="3" />
+                    <span asp-validation-for="TrendyolConfiguration.Prefix" class="text-danger"></span>
+
+                </div>
+            </div>            
+            
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <label class="col-form-label" asp-for="TrendyolConfiguration.EnableModelCodePrefix"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="TrendyolConfiguration.EnableModelCodePrefix" type="checkbox" class="form-check-input" />
+                    <span asp-validation-for="TrendyolConfiguration.EnableModelCodePrefix" class="text-danger"></span>
+
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <label asp-for="TrendyolConfiguration.ModelCodePrefix" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="TrendyolConfiguration.ModelCodePrefix" class="form-control" maxlength="3" />
+                    <span asp-validation-for="TrendyolConfiguration.ModelCodePrefix" class="text-danger"></span>
+
+                </div>
+            </div>
+
+            @Html.HiddenFor(x => x.TrendyolConfiguration.Id)
+            <button type="submit" value="Kaydet" class="btn btn-block btn-primary">Kaydet </button>
+        </div>
+    </div>
+</form>
+
+
+@await Component.InvokeAsync("CategoryPriceAdjust", new { marketplace = PazaryeriEntegrasyon.WebApplication.Data.Constants.Marketplace.Trendyol })
+
+@section Scripts{
+    <script src="~/lib/jquery-validation/dist/jquery.validate.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script>
+}

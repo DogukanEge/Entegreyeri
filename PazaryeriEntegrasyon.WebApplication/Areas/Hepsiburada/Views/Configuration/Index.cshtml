@@ -1,0 +1,321 @@
+﻿@model PazaryeriEntegrasyon.WebApplication.Models.HepsiburadaConfiguration
+@using PazaryeriEntegrasyon.WebApplication.Util.HtmlHelpers;
+@{
+    ViewData["Title"] = "Configration";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<form asp-controller="Configuration" asp-area="Hepsiburada" asp-action="Save" method="post">
+    <div class="card card-default">
+        <div class="card-header">
+            Hepsiburada Genel Ayarlar
+        </div>
+
+        <div class="card-body">
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="APIUsername" />
+
+                    <label asp-for="APIUsername" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="APIUsername" class="form-control" />
+                    <span asp-validation-for="APIUsername" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="APIPassword" />
+
+                    <label asp-for="APIPassword" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="APIPassword" class="form-control" />
+                    <span asp-validation-for="APIPassword" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="MerchantId" />
+                    <label asp-for="MerchantId" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="MerchantId" class="form-control" />
+                    <span asp-validation-for="MerchantId" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="ActivityColumn" />
+                    <label asp-for="ActivityColumn" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <select asp-for="ActivityColumn" asp-items="Html.GetEnumSelectList<PazaryeriEntegrasyon.WebApplication.Data.Constants.KorgunOzelKod>()" class="custom-select">
+                        <option selected disabled>
+                            Aktiflik Sütununu Seçiniz
+                        </option>
+                    </select>
+                    <span asp-validation-for="ActivityColumn" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="ActivityColumn" />
+                    <label asp-for="ActivityValue" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="ActivityValue" class="form-control" />
+                    <span asp-validation-for="ActivityValue" class="text-danger"></span>
+                </div>
+            </div>
+
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="CargoCompany1" />
+                    <label asp-for="CargoCompany1" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="CargoCompany1" class="form-control" />
+                    <span asp-validation-for="CargoCompany1" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="CargoCompany2" />
+                    <label asp-for="CargoCompany2" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="CargoCompany2" class="form-control" />
+                    <span asp-validation-for="CargoCompany2" class="text-danger"></span>
+                </div>
+            </div>
+
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="EnableCustomKgDs" />
+                    <label asp-for="EnableCustomKgDs" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="EnableCustomKgDs" class="checkbox" type="checkbox" />
+                    <span asp-validation-for="EnableCustomKgDs" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="ProductIntegration" />
+                    <label asp-for="ProductIntegration" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="ProductIntegration" class="checkbox" />
+                    <span asp-validation-for="ProductIntegration" class="text-danger" type="checkbox"></span>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="ProductIntegration" />
+                    <label asp-for="StartIntegration" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="StartIntegration" class="checkbox" type="checkbox" />
+                    <span asp-validation-for="StartIntegration" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="EnableDefaultWarrantyPeriod" />
+                    <label asp-for="EnableDefaultWarrantyPeriod" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="EnableDefaultWarrantyPeriod" class="checkbox" type="checkbox" id="test" onclick="enableField()" />
+                    <span asp-validation-for="EnableDefaultWarrantyPeriod" class="text-danger"></span>
+                </div>
+            </div>
+
+
+            @if (Model.EnableDefaultWarrantyPeriod)
+            {
+                <div class="form-group row">
+                    <div class="col-sm-2" id="defaultWarrantyLabel">
+                        <description-tooltip description-for="DefaultWarrantyPeriod" />
+                        <label asp-for="DefaultWarrantyPeriod" class="col-form-label"></label>
+                    </div>
+                    <div class="col-sm-10" id="defaultWarrantyInput">
+                        <input asp-for="DefaultWarrantyPeriod" class="form-control" />
+                        <span asp-validation-for="DefaultWarrantyPeriod" class="text-danger"></span>
+                    </div>
+                </div>
+
+            }
+            else
+            {
+                <div class="form-group row">
+                    <div class="col-sm-2" id="defaultWarrantyLabel" style="display:none;">
+                        <description-tooltip description-for="DefaultWarrantyPeriod" />
+                        <label asp-for="DefaultWarrantyPeriod" class="col-form-label"></label>
+                    </div>
+                    <div class="col-sm-10" id="defaultWarrantyInput" style="display:none;">
+                        <input asp-for="DefaultWarrantyPeriod" class="form-control" />
+                        <span asp-validation-for="DefaultWarrantyPeriod" class="text-danger"></span>
+                    </div>
+                </div>
+            }
+
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="EnableDefautlShipmentPeriod" />
+                    <label asp-for="EnableDefautlShipmentPeriod" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="EnableDefautlShipmentPeriod" class="checkbox" type="checkbox" id="test" onclick="enableDefaultShipmentPeriod()" />
+                    <span asp-validation-for="EnableDefautlShipmentPeriod" class="text-danger"></span>
+                </div>
+            </div>
+
+
+
+            @if (Model.EnableDefautlShipmentPeriod)
+            {
+                <div class="form-group row">
+                    <div class="col-sm-2" id="defaultShipmentLabel">
+                        <description-tooltip description-for="DefaultShipmentPeriod" />
+                        <label asp-for="DefaultShipmentPeriod" class="col-form-label"></label>
+                    </div>
+                    <div class="col-sm-10" id="defaultShipmentText">
+                        <input asp-for="DefaultShipmentPeriod" class="form-control" />
+                        <span asp-validation-for="DefaultShipmentPeriod" class="text-danger"></span>
+                    </div>
+                </div>
+
+            }
+            else
+            {
+                <div class="form-group row">
+                    <div class="col-sm-2" id="defaultShipmentLabel" style="display:none;">
+                        <description-tooltip description-for="DefaultShipmentPeriod" />
+                        <label asp-for="DefaultShipmentPeriod" class="col-form-label"></label>
+                    </div>
+                    <div class="col-sm-10" id="defaultShipmentText" style="display:none;">
+                        <input asp-for="DefaultShipmentPeriod" class="form-control" />
+                        <span asp-validation-for="DefaultShipmentPeriod" class="text-danger"></span>
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <div class="card card-default">
+        <div class="card-header">
+            Fatura Ayarları
+        </div>
+
+        <div class="card-body">
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="KasaName" />
+                    <label asp-for="KasaName" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="KasaName" class="form-control" />
+                    <span asp-validation-for="KasaName" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="OdemeTipi" />
+                    <label asp-for="OdemeTipi" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="OdemeTipi" class="form-control" />
+                    <span asp-validation-for="OdemeTipi" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="PersonelKod" />
+                    <label asp-for="PersonelKod" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="PersonelKod" class="form-control" />
+                    <span asp-validation-for="PersonelKod" class="text-danger"></span>
+                </div>
+            </div>
+
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="SaticiKod" />
+                    <label asp-for="SaticiKod" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="SaticiKod" class="form-control" />
+                    <span asp-validation-for="SaticiKod" class="text-danger"></span>
+                </div>
+            </div>
+
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="PriceAdjustmentPercentage" />
+                    <label asp-for="PriceAdjustmentPercentage" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="PriceAdjustmentPercentage" class="form-control" type="number" />
+                    <span asp-validation-for="PriceAdjustmentPercentage" class="text-danger"></span>
+                </div>
+            </div>
+
+
+            <button type="submit" value="Kaydet" class="btn btn-block btn-primary">Kaydet </button>
+        </div>
+    </div>
+
+</form>
+
+
+@await Component.InvokeAsync("CategoryPriceAdjust", new { marketplace = PazaryeriEntegrasyon.WebApplication.Data.Constants.Marketplace.Hepsiburada })
+
+
+@section Scripts{
+    <script src="~/lib/jquery-validation/dist/jquery.validate.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script>
+
+<script>
+    function enableField() {
+        let labelElement = document.getElementById('defaultWarrantyLabel');
+        if (labelElement.style.display == 'none') {
+            document.getElementById('defaultWarrantyLabel').style.display = 'block';
+            document.getElementById('defaultWarrantyInput').style.display = 'block';
+        }
+        else {
+            document.getElementById('defaultWarrantyLabel').style.display = 'none';
+            document.getElementById('defaultWarrantyInput').style.display = 'none';
+        }
+    }
+
+    function enableDefaultShipmentPeriod() {
+        let labelElement = document.getElementById('defaultShipmentLabel');
+        if (labelElement.style.display == 'none') {
+            document.getElementById('defaultShipmentLabel').style.display = 'block';
+            document.getElementById('defaultShipmentText').style.display = 'block';
+        }
+        else {
+            document.getElementById('defaultShipmentLabel').style.display = 'none';
+            document.getElementById('defaultShipmentText').style.display = 'none';
+        }
+
+    }
+</script>
+}

@@ -1,0 +1,56 @@
+﻿@using TrendyolClient.Model;
+@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+
+@model IPagedList<PazaryeriEntegrasyon.WebApplication.Models.Category>
+
+
+<div class="card card-default">
+    <div class="card-header">
+        Genel Eşleştirme Kategorileri
+    </div>
+    <div class="card-body">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <td width="15%">Kod</td>
+                    <td width="55%">İsim</td>
+                    <td  width="30%">İşlemler</td>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach(var item in Model)
+                {
+                    <tr>
+                        <td>@item.KorgunKod</td>
+                        <td>@item.Name</td>
+                        <td>
+                            <div class="button-group">
+                                <a href="@Url.Action("SizePairing", "GeneralAttributeMapping", new { categoryId = item.Id})">
+                                    <input type="button" class="btn btn-outline-primary" value="Beden Ayarları" />
+                                </a>
+
+                                <a href="@Url.Action("ColorPairing", "GeneralAttributeMapping", new { categoryId = item.Id})">
+                                    <input type="button" class="btn btn-outline-secondary" value="Renk Ayarları" />
+                                </a>                                
+                                <a href="@Url.Action("Paired", "GeneralAttributeMapping", new { categoryId = item.Id})">
+                                    <input type="button" class="btn btn-outline-danger" value="Mevcut Ayarlar" />
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <br/>
+
+        @Html.PagedListPager((IPagedList)Model, page => Url.Action("Categories", "GeneralAttributeMapping", new { categoryId = ViewBag.CategoryId, pageNumber = page }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+    </div>
+</div>

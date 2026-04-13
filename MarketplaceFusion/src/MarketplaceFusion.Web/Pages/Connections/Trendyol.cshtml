@@ -1,0 +1,138 @@
+@page
+@model MarketplaceFusion.Web.Pages.Connections.TrendyolModel
+@{
+    ViewData["Title"] = "Trendyol API";
+}
+
+<h1>Trendyol API Baglantisi</h1>
+<p>Aktif workspace: <strong>@Model.ActiveWorkspaceName</strong></p>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="notice">@Model.Message</div>
+}
+
+<section class="panel">
+    <h3>Baglanti Bilgileri</h3>
+    <form method="post" asp-page-handler="Save" class="stack-form">
+        <input type="hidden" asp-for="UseStage" />
+        <input type="hidden" asp-for="PageIndex" />
+        <input type="hidden" asp-for="Size" />
+        <input type="hidden" asp-for="UseApprovedEndpoint" />
+
+        <label>Api Key</label>
+        <input name="ApiKey" value="@Model.ApiKey" required />
+
+        <label>Api Secret</label>
+        <input name="ApiSecret" value="@Model.ApiSecret" required />
+
+        <label>Seller Code</label>
+        <input name="SellerCode" value="@Model.SellerCode" required />
+
+        <label>Store Name</label>
+        <input name="StoreName" value="@Model.StoreName" />
+
+        <button class="btn-primary" type="submit">Baglantiyi Kaydet</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h3>Durum</h3>
+    @if (Model.CurrentConnection is null)
+    {
+        <p>Bu workspace icin kayitli Trendyol baglantisi yok.</p>
+    }
+    else
+    {
+        <p>Baglanti: <strong>@(Model.CurrentConnection.IsConfigured ? "Hazir" : "Eksik")</strong></p>
+        <p>Son guncelleme (UTC): @Model.CurrentConnection.UpdatedAtUtc.ToString("yyyy-MM-dd HH:mm:ss")</p>
+    }
+</section>
+
+<section class="panel">
+    <h3>Endpoint Hazirlama</h3>
+    <form method="get" class="inline-form">
+        <label class="checkbox-row">
+            <input type="checkbox" asp-for="UseStage" />
+            Stage ortaminda hazirla
+        </label>
+
+        <label>Page</label>
+        <input asp-for="PageIndex" type="number" min="0" style="max-width:100px;" />
+
+        <label>Size</label>
+        <input asp-for="Size" type="number" min="1" max="100" style="max-width:100px;" />
+
+        <label class="checkbox-row">
+            <input type="checkbox" asp-for="UseApprovedEndpoint" />
+            approved endpoint kullan
+        </label>
+
+        <button class="btn-ghost" type="submit">Endpoint Yenile</button>
+    </form>
+
+    @if (Model.EndpointPreview is null || Model.EndpointPreview.ConnectionMissing || Model.EndpointPreview.WorkspaceMissing)
+    {
+        <p class="soft-text">Endpoint hazirlamak icin aktif workspace ve Trendyol baglantisi gerekir.</p>
+    }
+    else
+    {
+        <table class="alias-table">
+            <tbody>
+                <tr>
+                    <th>Base URL</th>
+                    <td>@Model.EndpointPreview.BaseUrl</td>
+                </tr>
+                <tr>
+                    <th>Seller ID</th>
+                    <td>@Model.EndpointPreview.SellerId</td>
+                </tr>
+                <tr>
+                    <th>User-Agent</th>
+                    <td>@Model.EndpointPreview.UserAgent</td>
+                </tr>
+                <tr>
+                    <th>Product Filter Endpoint</th>
+                    <td><code>@Model.EndpointPreview.ProductFilterEndpoint</code></td>
+                </tr>
+                <tr>
+                    <th>Default Filter Endpoint</th>
+                    <td><code>@Model.EndpointPreview.ProductFilterDefaultEndpoint</code></td>
+                </tr>
+                <tr>
+                    <th>Approved Filter Endpoint</th>
+                    <td><code>@Model.EndpointPreview.ProductFilterApprovedEndpoint</code></td>
+                </tr>
+                <tr>
+                    <th>Addresses Probe Endpoint</th>
+                    <td><code>@Model.EndpointPreview.SellerAddressesEndpoint</code></td>
+                </tr>
+                <tr>
+                    <th>StoreFrontCode</th>
+                    <td>@(string.IsNullOrWhiteSpace(Model.EndpointPreview.StoreFrontCode) ? "-" : Model.EndpointPreview.StoreFrontCode)</td>
+                </tr>
+                <tr>
+                    <th>Prepared At (UTC)</th>
+                    <td>@Model.EndpointPreview.PreparedAtUtc.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4>cURL ornegi</h4>
+        <pre><code>@Model.EndpointPreview.CurlSample</code></pre>
+
+        <form method="post" asp-page-handler="Probe" class="inline-form">
+            <input type="hidden" asp-for="UseStage" />
+            <input type="hidden" asp-for="PageIndex" />
+            <input type="hidden" asp-for="Size" />
+            <input type="hidden" asp-for="UseApprovedEndpoint" />
+            <button class="btn-primary" type="submit">Addresses Endpoint Test Et</button>
+        </form>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ProbeResponsePreview))
+        {
+            <h4>Probe Response (ilk 1200 karakter)</h4>
+            <pre><code>@Model.ProbeResponsePreview</code></pre>
+        }
+    }
+</section>

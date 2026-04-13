@@ -1,0 +1,181 @@
+﻿@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+@model StaticPagedList<PazaryeriEntegrasyon.WebApplication.Models.Product>
+
+<div class="card">
+    <div class="btn-group" role="group">
+        <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            İşlemler
+        </button>
+        <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+            <a class="dropdown-item" onclick="updateProducts()">Ürünleri Güncelle</a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+
+    <div class="card-header">
+        <h3 class="card-title">Satıştaki Ürünlerim</h3>
+        <div class="float-right">
+            <div class="input-group input-group-sm">
+                <form asp-controller="PublishedProducts" asp-area="Hepsiburada" asp-action="Index" method="post">
+                    <div class="input-group input-group-sm">
+                        <input type="text" class="form-control" placeholder="ara..." id="searchTxtBox" value="@ViewBag.Search" name="search" />
+                        <span class="input-group-append">
+                            <button type="submit" class="btn btn-info btn-flat">Ara</button>
+                        </span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- /.card-header -->
+    <div class="card-body">
+        <div id="tableWrapper" class="dataTables_wrapper dt-bootstrap4">
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                </div>
+                <div class="col-sm-12 col-md-6">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <table class="table table-bordered table-hover" role="grid">
+                        <thead>
+                            <tr role="row">
+                                <th width="10%"></th>
+                                <th width="15%">SKU</th>
+                                <th width="25%">İsim</th>
+                                <th width="15%">Kategori Kod</th>
+                                <th width="10%">Kategori</th>
+                                <th>Marka</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <span data-toggle="collapse" data-target="#collapse@(item.Id)" class="btn btn-info btn-flat accordion-toggle" onclick="showHideClicked(@item.Id)">
+                                            <i class="fas fa-angle-double-down" id="showBtn@(item.Id)"> Göster</i>
+                                        </span>
+                                    </td>
+                                    <td>@item.SKU</td>
+                                    <td>@item.Name</td>
+                                    <td>@item.Category.KorgunKod</td>
+                                    <td>@item.Category.Name</td>
+                                    <td>@item.KorgunBrand.Name</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="6" class="hiddenRow">
+                                        <div class="accordian-body collapse" id="collapse@(item.Id)">
+                                            @if (item.ProductVariants != null)
+                                            {
+                                                <table class="table table-bordered table-hover" role="grid" style="width:100%">
+                                                    <thead>
+                                                        <tr role="row">
+                                                            <th>Resim</th>
+                                                            <th>Barkod</th>
+                                                            <th>Özel Barkod</th>
+                                                            <th>Renk Kod</th>
+                                                            <th>Renk Tanım</th>
+                                                            <th>Beden Kod</th>
+                                                            <th>Beden Tanım</th>
+                                                            <th>Stok</th>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var variant in item.ProductVariants)
+                                                        {
+                                                            string src = variant.ProductPictures.FirstOrDefault() != null ? variant.ProductPictures.First().URL : "notfound";
+                                                            <tr>
+                                                                <td><img src="@src" height="120" width="90" class="img-fluid" /></td>
+                                                                <td>@variant.Barcode</td>
+                                                                <td>@variant.ProductVariantBarcodeMapping.Barcode</td>
+                                                                <td>@variant.XKod</td>
+                                                                <td>@variant.XTanim</td>
+                                                                <td>@variant.YKod</td>
+                                                                <td>@variant.YTanim</td>
+                                                                <td>@variant.StockQuantity</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        @Html.PagedListPager((IPagedList)Model, page => Url.Action("Index", "PublishedProducts", new { pageNumber = page, search = ViewBag.Search }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+
+    </div>
+    <!-- /.card-body -->
+</div>
+
+
+@section Scripts{
+    <script src="~/js/jquery.blockUI.js"></script>
+
+    <script>
+        function showHideClicked(id) {
+            let current = document.getElementById('showBtn' + id);
+            if (current.innerText === ' Göster') {
+                document.getElementById('showBtn' + id).innerText = ' Sakla';
+                current.className = 'fas fa-angle-double-right';
+            }
+            else {
+                document.getElementById('showBtn' + id).innerText = ' Göster'
+                current.className = 'fas fa-angle-double-down';
+            }
+        }
+
+        function updateProducts() {
+            $.blockUI({
+                baseZ: 9000,
+                message: '<h1  style="color:black;"><img src="/img/loader.gif" /> <br/>Ürünler güncelleniyor.<br/>Lütfen bekleyiniz</h1>',
+                css: {
+                    border: 'none',
+                    padding: '15px',
+                    backgroundColor: '#fff',
+                    '-webkit-border-radius': '10px',
+                    '-moz-border-radius': '10px',
+                    opacity: 1,
+                    color: '#fff',
+                }
+            });
+
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: 'System/UpdateProducts',
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (data, textStatus, xhr) {
+                        $.unblockUI();
+                        if (xhr.status == 200) {
+                            toastr.success(data);
+                        }
+                        else if (xhr.status == 207) {
+                            toastr.warning(data);
+                        }
+                    },
+                    error: function (xhr) {
+                        $.unblockUI();
+                        console.log(xhr);
+                    }
+                });
+        }
+    </script>
+}

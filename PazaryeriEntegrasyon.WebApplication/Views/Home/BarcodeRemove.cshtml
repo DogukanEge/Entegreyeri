@@ -1,0 +1,12 @@
+﻿@model PazaryeriEntegrasyon.WebApplication.ViewModels.BarcodeRemoveVM
+
+
+<h1>Silinen ürün sayısı: @Model.RemovedProductCount</h1>
+<br />
+
+<h2>Silinen ürün barkodları</h2>
+@foreach(var barcode in Model.RemovedBarcodes)
+{
+    @barcode
+    <br />
+}

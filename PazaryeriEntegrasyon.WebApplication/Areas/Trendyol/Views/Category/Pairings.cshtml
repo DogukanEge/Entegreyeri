@@ -1,0 +1,122 @@
+﻿@using TrendyolClient.Model;
+@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+
+@model PazaryeriEntegrasyon.WebApplication.Areas.Trendyol.ViewModels.TrendyolCategoryPairVM
+@{
+    ViewData["Title"] = "CategoryPairing";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card card-default">
+    <div class="card-header">
+        Kategori Eşleştirme
+        <div class="float-right">
+            <div class="input-group input-group-sm">
+                <form asp-controller="Trendyol" asp-action="CategoryPairing" method="post">
+                    <div class="input-group input-group-sm">
+                        <input type="text" class="form-control" placeholder="ara..." id="searchTxtBox" value="@ViewBag.Search" name="search" />
+                        <span class="input-group-append">
+                            <button type="submit" class="btn btn-info btn-flat">Ara</button>
+                        </span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        @foreach (var category in Model.Categories)
+        {
+            <div class="row">
+                <div class="col-md-6">
+                    <label class="form-control">
+                        @category.Name || @category.KorgunKod
+                    </label>
+                </div>
+
+                <div class="col-md-6">
+                    <select class="form-control" id="categoryPair" korgun-category-id="@category.Id">
+                        <option>Kategori Seçiniz</option>
+                        @foreach (NodeDTO nodeDTO in Model.TrendyolCategories)
+                        {
+                            //root
+                            @if (nodeDTO.ParentId == null)
+                            {
+                                <optgroup label="@nodeDTO.Name"></optgroup>
+                            }
+                            //sub category
+                            if (nodeDTO.SubCategories.Count != 0)
+                            {
+                                <option style="font-weight" value="@nodeDTO.Id" disabled>@nodeDTO.Name</option>
+                            }
+                            //leaf node
+                            else
+                            {
+                                <option value="@nodeDTO.Id">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@nodeDTO.Name</option>
+
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+        }
+        @Html.PagedListPager((IPagedList)Model.Categories, page => Url.Action("Pairings", "Category", new { pageNumber = page }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+
+
+
+        <button value="Kaydet" class="btn btn-block btn-primary" onclick="saveTrendyolCategoryMapping()">Kaydet </button>
+    </div>
+</div>
+
+
+@section Scripts{
+    <script>
+        function saveTrendyolCategoryMapping() {
+            let selectLists = document.querySelectorAll("#categoryPair");
+            let pairings = new Array();
+
+            selectLists.forEach((element) => {
+                if (element.selectedIndex != 0) {
+                    let pair = {};
+                    pair.TrendyolCategoryId = element.value;
+                    pair.CategoryId = element.getAttribute('korgun-category-id');
+                    pair.TrendyolCategoryName = element.options[element.selectedIndex].text;
+                    pairings.push(pair);
+                }
+            });
+
+            $.ajax(
+                {
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+                    url: 'Save',
+                    data: JSON.stringify(pairings),
+                    success: function (data, textStatus, xhr) {
+                        if (xhr.status == 201) {
+                            toastr.success(data);
+                            location.reload();
+
+                        }
+                        else {
+                            toastr.error(data);
+                            location.reload();
+
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log(xhr);
+                        console.log(status);
+                        console.log(error);
+                    }
+                });
+        }
+    </script>
+}

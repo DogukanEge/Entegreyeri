@@ -1,0 +1,159 @@
+﻿@model IPagedList<Category>
+@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+@{
+    ViewData["Title"] = "BrandPairing";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card card-default">
+    <div class="card-header">
+        Kategori Eşleştirme
+        <div class="float-right">
+            <div class="input-group input-group-sm">
+                <form asp-controller="Category" asp-area="Hepsiburada" asp-action="Pairings" method="post">
+                    <div class="input-group input-group-sm">
+                        <input type="text" class="form-control" placeholder="ara..." id="searchTxtBox" value="@ViewBag.Search" name="search" />
+                        <span class="input-group-append">
+                            <button type="submit" class="btn btn-info btn-flat">Ara</button>
+                        </span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        @foreach (var category in Model)
+        {
+            <div class="row" id="category @category.Id">
+                <div class="col-md-6">
+                    <label class="form-control">
+                        @category.Name
+                    </label>
+                </div>
+
+                <div class="col-md-6">
+                    <select class="categorySelect" id="krgn@(category.Id)" korgun-category-id="@category.Id" style="width: 100%" onkeyup="doDelayedSearch(this.value)">
+                    </select>
+                </div>
+            </div>
+        }
+        @Html.PagedListPager((IPagedList)Model, page => Url.Action("Pairings", "Category", new { pageNumber = page }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+        <button value="Kaydet" class="btn btn-block btn-primary" onclick="SaveHBCategoryMapping()">Kaydet </button>
+    </div>
+</div>
+
+@section Styles {
+    <link href="~/plugins/select2/css/select2.min.css" rel="stylesheet" />
+}
+
+@section Scripts{
+    <script src="~/plugins/select2/js/select2.js"></script>
+    <script>
+        $(document).ready(function () {
+            $(".categorySelect").select2({
+                tags: false,
+                minimumInputLength: 3,
+                allowClear: true,
+                placeholder: 'Kategori Arama',
+                selectOnClose: true,
+                ajax: {
+                    delay: 1000,
+                    url: 'Search',
+                    data: function (params) {
+                        console.log(params);
+                        console.log(params.term);
+                        var query = {
+                            category: params.term,
+                        }
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data
+                        };
+                    }
+                },
+                templateResult: formatBrand,
+                templateSelection: formatBrandSelection
+            });
+
+            function formatBrand(category) {
+                if (category.loading)
+                    return "Aranıyor...";
+
+                if (!category.name)
+                    toastr.error("Kategori bulunamadı");
+
+                var $container = $(`<div class='select2-result-brand clearfix'>
+                                                    <div class='select2-result-category__name'>
+                                                    </div>
+                                                    <div class ='select2-result-category__id' style="display:none;">
+                                                    </div>
+                                                </div>`);
+
+                $container.find(".select2-result-category__name").text(category.name);
+                $container.find(".select2-result-category__id").text(category.Id);
+
+                return $container;
+            }
+        });
+
+        function formatBrandSelection(category) {
+            return category.name;
+        }
+
+        function SaveHBCategoryMapping() {
+            let selectList = document.querySelectorAll('.categorySelect');
+            let pairings = new Array();
+
+            selectList.forEach((element) => {
+                if (typeof (element[0]) !== 'undefined') {
+                    let krgnId = element.getAttribute('korgun-category-id');
+                    let $selectObj = $(`#krgn${krgnId}`);
+                    let pair = {};
+                    pair.HBCategoryId = element.value;
+                    pair.CategoryId = krgnId;
+                    pair.HBCategoryName = $selectObj.select2('data')[0].name;
+                    pairings.push(pair);
+                }
+            });
+
+            $.ajax(
+                {
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+                    url: 'SavePairings',
+                    data: JSON.stringify(pairings),
+                    success: function (data, textStatus, xhr) {
+                        if (xhr.status == 201) {
+                            pairings.forEach((element) => {
+                                document.getElementById('category ' + element.CategoryId).remove();
+                            })
+
+                            toastr.success(data);
+                        }
+                        else {
+                            toastr.error(data);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        toastr.error("Eşleştirme sırasında hata oluştu. Sayfayı yenileyip tekrar deneyin");
+                        console.log(xhr);
+                        console.log(status);
+                        console.log(error);
+                    }
+                });
+        }
+
+    </script>
+
+}

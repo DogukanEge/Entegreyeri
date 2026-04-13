@@ -1,0 +1,97 @@
+﻿@model IPagedList<Brand>
+@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+@{
+    ViewData["Title"] = "BrandPairing";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card card-default">
+    <div class="card-header">
+        Marka Eşleştirme
+        <div class="float-right">
+            <div class="input-group input-group-sm">
+                <form asp-controller="Brand" asp-area="Hepsiburada" asp-action="Pairings" method="post">
+                    <div class="input-group input-group-sm">
+                        <input type="text" class="form-control" placeholder="ara..." id="searchTxtBox" value="@ViewBag.Search" name="search" />
+                        <span class="input-group-append">
+                            <button type="submit" class="btn btn-info btn-flat">Ara</button>
+                        </span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        @foreach (var brand in Model)
+        {
+            <div class="row" id="brand@(brand.Id)">
+                <div class="col-md-6">
+                    <label class="form-control">
+                        @brand.Name
+                    </label>
+                </div>
+
+                <div class="col-md-6">
+                    <input class="form-control brand-pair" brand-id="@brand.Id" style="width: 100%" />
+                </div>
+            </div>
+        }
+        @Html.PagedListPager((IPagedList)Model, page => Url.Action("Pairings", "Brand", new { pageNumber = page }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+        <button value="Kaydet" class="btn btn-block btn-primary" onclick="saveBrandMapping()">Kaydet </button>
+    </div>
+</div>
+
+@section Scripts{
+    <script>
+    function saveBrandMapping() {
+        let brandFields = document.querySelectorAll('.brand-pair');
+
+        let pairings = new Array();
+        brandFields.forEach((brandField) => {
+            let pair = {};
+            if (brandField.value.trim()) {
+                pair.BrandId = brandField.getAttribute('brand-id');
+                pair.HepsiburadaBrandName = brandField.value;
+                pairings.push(pair);
+            };
+        });
+
+        $.ajax(
+            {
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                url: 'SavePairings',
+                data: JSON.stringify(pairings),
+                success: function (data, textStatus, xhr) {
+                    if (xhr.status == 201) {
+                        toastr.success(data);
+                        pairings.forEach((pair) => {
+                            document.getElementById('brand' + pair.BrandId).remove();
+                        });
+                    }
+                    else if (xhr.status == 207)
+                        toastr.warning(data);
+                    else {
+                        toastr.error(data);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.log(xhr);
+                    console.log(status);
+                    console.log(error);
+                    toastr.error(xhr.responseText);
+                }
+            });
+    }
+    </script>
+
+}

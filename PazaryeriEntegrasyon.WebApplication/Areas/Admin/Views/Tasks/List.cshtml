@@ -1,0 +1,59 @@
+﻿@model IPagedList<PazaryeriEntegrasyon.WebApplication.Models.TaskHistory>
+@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+@using PazaryeriEntegrasyon.WebApplication.Util;
+@using PazaryeriEntegrasyon.WebApplication.Data.Constants;
+
+<div class="card card-default">
+    <div class="card-header">
+        Task Geçmişi
+    </div>
+    <div class="card-body">
+        <div class="col-sm-12">
+            <table class="table table-bordered table-hover" role="grid">
+                <thead>
+                    <tr role="row">
+                        <th width="10%">#</th>
+                        <th width="15%">Tip</th>
+                        <th width="25%">Hata Durumu</th>
+                        <th width="15%">Hata Mesajı</th>
+                        <th width="10%">Stack Trace</th>
+                        <th>Çalışma Tarihi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td>@(EnumHelper<TaskType>.GetDisplayValue(item.TaskType))</td>
+                            <td>
+
+                                @if (item.FinishedWithoutErrors)
+                                {
+                                    <i class="fa fa-check" style="color:green;"></i>
+                                }
+                                else
+                                {
+                                    <i class="fa fa-times" style="color:red;"></i>
+                                }
+                            </td>
+                            <td>@item.ErrorMessage</td>
+                            <td>@item.ErrorStackTrace</td>
+                            <td>@item.Date</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @Html.PagedListPager((IPagedList)Model, page => Url.Action("List", "Tasks", new { pageNumber = page, search = ViewBag.Search }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+
+    </div>
+</div>

@@ -1,0 +1,54 @@
+@page
+@model MarketplaceFusion.Web.Pages.Matching.ReviewModel
+@{
+    ViewData["Title"] = "Matching Review";
+}
+
+<h1>Matching Review Queue</h1>
+<p>Eslesemeyen siparis satirlari burada gorunur. Manuel secimle cozulur.</p>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="notice">@Model.Message</div>
+}
+
+<table class="alias-table">
+    <thead>
+        <tr>
+            <th>Order</th>
+            <th>Line</th>
+            <th>Title</th>
+            <th>Barcode</th>
+            <th>SellerSku</th>
+            <th>Reason</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var line in Model.UnresolvedLines)
+    {
+        <tr>
+            <td>@line.OrderNumber</td>
+            <td>@line.ExternalLineId</td>
+            <td>@line.ProductTitle</td>
+            <td>@line.Barcode</td>
+            <td>@line.SellerSku</td>
+            <td>@line.Reason</td>
+            <td>
+                <form method="post" asp-page-handler="Resolve" class="inline-form">
+                    <input type="hidden" name="orderNumber" value="@line.OrderNumber" />
+                    <input type="hidden" name="externalLineId" value="@line.ExternalLineId" />
+                    <select name="productId" required>
+                        <option value="">Urun sec</option>
+                        @foreach (var p in Model.Products)
+                        {
+                            <option value="@p.Id">@p.CanonicalSku - @p.DisplayName</option>
+                        }
+                    </select>
+                    <button class="btn-ghost" type="submit">Resolve</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

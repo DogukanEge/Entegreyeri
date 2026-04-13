@@ -1,0 +1,110 @@
+﻿@model PazaryeriEntegrasyon.WebApplication.ViewModels.ProductPriceAdjustmentForAllMarketplacesVM
+@using PazaryeriEntegrasyon.WebApplication.Util
+@using PazaryeriEntegrasyon.WebApplication.Data.Constants;
+
+@{
+    Guid guid = Guid.NewGuid();
+}
+<div class="modal fade show" id="priceAdjustModal@(guid)" style="display: block; padding-right: 17px;" aria-modal="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Ürün Bazlı Fiyat</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <description-tooltip description-for="AdjustmentPercentage" />
+                    <label>Yüzdelik Bazda</label>
+                    <input type="number" class="form-control" id="percentageAdjustment" asp-for="AdjustmentPercentage" placeholder="%">
+                </div>
+
+                <div class="form-group">
+                    <description-tooltip description-for="SalePrice" />
+                    <label>Satış Fiyatı</label>
+                    <input type="number" step="0.01" class="form-control" min="1" id="salePrice" value="@Model.SalePrice.ToString().Replace(',', '.')" asp-for="SalePrice" placeholder="0,00">
+                </div>
+
+                <div class="form-group">
+                    <description-tooltip description-for="ListPrice" />
+                    <label>Liste Fiyatı</label>
+                    <input class="form-control" id="listPrice" asp-for="ListPrice" value="@Model.ListPrice" placeholder="0,00">
+                </div>
+
+                Aynı Değerlerin Kullanılacağı Pazaryerleri
+                <br/>
+
+                @foreach (var option in Model.Marketplaces)
+                {
+                    <div class="form-check-inline">
+                        <label class="form-check-label">
+                            <input type="checkbox" class="form-check-input" id="marketplaceCheck" value="@(option)">@option
+                        </label>
+                    </div>
+                }
+
+                <hr />
+
+                <div class="form-check">
+                    <label class="form-check-label">
+                        <input id="samePriceAdjustForVariants" type="checkbox" class="form-check-input">Varyantlar İçin Aynı
+                    </label>
+                </div>
+            </div>
+
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Kapat</button>
+                <button type="submit" class="btn btn-primary" onclick="savePriceAdjustment()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+    function savePriceAdjustment() {
+        let priceAdjustment = {};
+        let marketplaces = document.querySelectorAll('#marketplaceCheck');
+        let selectedMarketplaces = [];
+
+        marketplaces.forEach((el) => {
+            if (el.checked)
+                selectedMarketplaces.push(el.value);    
+        })
+        
+        priceAdjustment.Marketplaces = selectedMarketplaces;
+
+        priceAdjustment.AdjustmentPercentage = document.getElementById('percentageAdjustment').value;
+        priceAdjustment.SalePrice = document.getElementById('salePrice').value;
+        priceAdjustment.ProductVariantId = @Model.ProductVariant.Id;
+        priceAdjustment.SameAdjustmentForVariants = document.getElementById('samePriceAdjustForVariants').checked;
+        priceAdjustment.ListPrice = document.getElementById('listPrice').value;
+
+        console.log(priceAdjustment);
+        $.ajax(
+            {
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                url: '/Products/SavePriceAdjustment',
+                data: JSON.stringify(priceAdjustment),
+                success: function (data, textStatus, xhr) {
+                    if (data.statusCode == 200) {
+                        toastr.success(data.value);
+                    }
+                    else {
+                        toastr.error(data.value);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    toastr.error(xhr.responseText);
+                    console.log(xhr);
+                    console.log(status);
+                    console.log(error);
+                }
+            });
+    }
+</script>

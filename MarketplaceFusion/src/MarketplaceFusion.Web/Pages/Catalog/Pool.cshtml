@@ -1,0 +1,45 @@
+@page
+@model MarketplaceFusion.Web.Pages.Catalog.PoolModel
+@{
+    ViewData["Title"] = "Unified Product Pool";
+}
+
+<h1>Unified Product Pool</h1>
+<p>Trendyol ve Hepsiburada kaynaklarindan olusan kanonik urun havuzu.</p>
+
+@foreach (var product in Model.Products)
+{
+    <article class="pool-row">
+        <header>
+            <h3>@product.DisplayName</h3>
+            <p>@product.Brand | @product.ModelCode | SKU: @product.CanonicalSku</p>
+        </header>
+        <table class="alias-table">
+            <thead>
+                <tr>
+                    <th>Marketplace</th>
+                    <th>Category</th>
+                    <th>ParentId</th>
+                    <th>VariantId</th>
+                    <th>ExternalId</th>
+                    <th>SellerSku</th>
+                    <th>Barcode</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var alias in product.Aliases)
+            {
+                <tr>
+                    <td>@alias.Marketplace</td>
+                    <td>@alias.CategoryName</td>
+                    <td>@alias.ParentExternalProductId</td>
+                    <td>@alias.VariantId</td>
+                    <td>@alias.ExternalProductId</td>
+                    <td>@alias.SellerSku</td>
+                    <td>@alias.Barcode</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </article>
+}

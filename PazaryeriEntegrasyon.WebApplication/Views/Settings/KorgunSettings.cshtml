@@ -1,0 +1,318 @@
+﻿@model PazaryeriEntegrasyon.WebApplication.Models.KorgunConfiguration
+@{
+    ViewData["Title"] = "KorgunSettings";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<form asp-controller="Settings" asp-action="SaveKorgunConfiguration" method="post">
+    <div class="card card-default">
+        <div class="card-header">
+            Korgun Bilgileri
+        </div>
+
+        <div class="card-body">
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="WebServiceUrl" />
+
+                    <label class="col-form-label">Web Servis Linkiniz</label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="WebServiceUrl" class="form-control" />
+                </div>
+                <span asp-validation-for="WebServiceUrl" class="text-danger"></span>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="KGWSVersion" />
+
+                    <label class="col-form-label" asp-for="KGWSVersion"></label>
+                </div>
+                <div class="col-sm-10">
+                    <select asp-for="KGWSVersion" asp-items="Html.GetEnumSelectList<PazaryeriEntegrasyon.WebApplication.Data.Constants.KGWSVersion>()" class="custom-select">
+                        <option selected disabled>
+                            Versiyon Seçiniz
+                        </option>
+                    </select>
+                </div>
+                <span asp-validation-for="KGWSVersion" class="text-danger"></span>
+            </div>
+
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="PictureBaseFolder" />
+
+                    <label class="col-form-label">Resim Klasörünüz</label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="PictureBaseFolder" class="form-control" />
+                </div>
+                <span asp-validation-for="PictureBaseFolder" class="text-danger"></span>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="Location" />
+
+                    <label asp-for="Location" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="Location" class="form-control" />
+                </div>
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="DefaultVergiDaire" />
+
+                    <label asp-for="DefaultVergiDaire" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="DefaultVergiDaire" class="form-control" />
+                </div>
+                <span asp-validation-for="DefaultVergiDaire" class="text-danger"></span>
+            </div>            
+            
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="DefaultVergiNo" />
+
+                    <label asp-for="DefaultVergiNo" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="DefaultVergiNo" class="form-control" />
+                </div>
+                <span asp-validation-for="DefaultVergiNo" class="text-danger"></span>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="MusteriIlKod" />
+
+                    <label asp-for="MusteriIlKod" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <select asp-for="MusteriIlKod" asp-items="Html.GetEnumSelectList<PazaryeriEntegrasyon.WebApplication.Data.Constants.MusteriIlIlceOzelKod>()" class="custom-select">
+                        <option selected disabled>
+                            Müsteri İl Sütununu Seçiniz
+                        </option>
+                    </select>
+                    <span asp-validation-for="MusteriIlKod" class="text-danger"></span>
+
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="MusteriIlceKod" />
+
+                    <label asp-for="MusteriIlceKod" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <select asp-for="MusteriIlceKod" asp-items="Html.GetEnumSelectList<PazaryeriEntegrasyon.WebApplication.Data.Constants.MusteriIlIlceOzelKod>()" class="custom-select">
+                        <option selected disabled>
+                            Müsteri İlçe Sütununu Seçiniz
+                        </option>
+                    </select>
+                    <span asp-validation-for="MusteriIlceKod" class="text-danger"></span>
+
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="RenkKod" />
+
+                    <label asp-for="RenkKod" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <select asp-for="RenkKod" asp-items="Html.GetEnumSelectList<PazaryeriEntegrasyon.WebApplication.Data.Constants.RenkOzelKod>()" class="custom-select">
+                        <option selected disabled>
+                            Renk İsim Kodu Seçiniz
+                        </option>
+                    </select>
+                    <span asp-validation-for="RenkKod" class="text-danger"></span>
+
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="DefaultCurrencyTpe" />
+
+                    <label asp-for="DefaultCurrencyTpe" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <select asp-for="DefaultCurrencyTpe" asp-items="Html.GetEnumSelectList<PazaryeriEntegrasyon.WebApplication.Data.Constants.DefaultCurrencyTpe>()" class="custom-select">
+                        <option selected disabled>
+                            Varsayılan Para Birimi
+                        </option>
+                    </select>
+                    <span asp-validation-for="DefaultCurrencyTpe" class="text-danger"></span>
+
+                </div>
+            </div>
+
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="ProductNameColumn" />
+
+                    <label asp-for="ProductNameColumn" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <select asp-for="ProductNameColumn" asp-items="Html.GetEnumSelectList<PazaryeriEntegrasyon.WebApplication.Data.Constants.ProductNameColumn>()" class="custom-select">
+                        <option selected disabled>
+                            İsim Sütununu Seçiniz
+                        </option>
+                    </select>
+                    <span asp-validation-for="ProductNameColumn" class="text-danger"></span>
+
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="CDNCompanyName" />
+
+                    <label class="col-form-label">CDN Firma İsmi</label>
+                </div>
+                <div class="col-sm-10">
+                    @if (string.IsNullOrWhiteSpace(Model.CDNCompanyName))
+                    {
+                        <input asp-for="CDNCompanyName" class="form-control" />
+                    }
+                    else
+                    {
+                        <input asp-for="CDNCompanyName" class="form-control" disabled />
+                    }
+                </div>
+                <span asp-validation-for="CDNCompanyName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="CDNActive" />
+                    <label asp-for="CDNActive" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="CDNActive" class="form-check-input" type="checkbox" />
+                </div>
+                <span asp-validation-for="CDNActive" class="text-danger"></span>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="SafetyStockAmount" />
+                    <label asp-for="SafetyStockAmount" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="SafetyStockAmount" class="form-control" step="1" />
+                </div>
+                <span asp-validation-for="SafetyStockAmount" class="text-danger"></span>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="UseSafetyStock" />
+                    <label asp-for="UseSafetyStock" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="UseSafetyStock" class="form-check-input" type="checkbox" />
+                </div>
+                <span asp-validation-for="UseSafetyStock" class="text-danger"></span>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="BeautifyPrices" />
+                    <label asp-for="BeautifyPrices" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="BeautifyPrices" class="form-check-input" type="checkbox" />
+                </div>
+                <span asp-validation-for="BeautifyPrices" class="text-danger"></span>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="StartIntegration" />
+                    <label asp-for="StartIntegration" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="StartIntegration" class="form-check-input" type="checkbox" />
+                </div>
+                <span asp-validation-for="StartIntegration" class="text-danger"></span>
+            </div>
+
+
+
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="EnableVirtualStock" />
+                    <label class="col-form-label" asp-for="EnableVirtualStock"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="EnableVirtualStock" type="checkbox" class="form-check-input" />
+                    <span asp-validation-for="EnableVirtualStock" class="text-danger"></span>
+
+                </div>
+            </div>
+             <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="VirtualStockBreakdownCount" />
+                    <label asp-for="VirtualStockBreakdownCount" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="VirtualStockBreakdownCount" class="form-control" />
+                    <span asp-validation-for="VirtualStockBreakdownCount" class="text-danger"></span>
+
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2">
+                    <description-tooltip description-for="VirtualStockCount" />
+                    <label asp-for="VirtualStockCount" class="col-form-label"></label>
+                </div>
+                <div class="col-sm-10">
+                    <input asp-for="VirtualStockCount" class="form-control" />
+                    <span asp-validation-for="VirtualStockCount" class="text-danger"></span>
+
+                </div>
+            </div>
+
+
+
+
+            <button type="submit" value="Kaydet" class="btn btn-block btn-primary" onclick="blockUI()">Kaydet </button>
+        </div>
+    </div>
+</form>
+
+@section Scripts{
+    <script src="~/lib/jquery-validation/dist/jquery.validate.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script>
+    <script src="~/js/jquery.blockUI.js"></script>
+
+    <script type="text/javascript">
+        function blockUI() {
+            $.blockUI({
+                baseZ: 9000,
+                message: '<h1><img src="/img/loader.gif" /> <br/>Lütfen bekleyiniz</h1>',
+                css: {
+                    border: 'none',
+                    padding: '15px',
+                    backgroundColor: '#000',
+                    '-webkit-border-radius': '10px',
+                    '-moz-border-radius': '10px',
+                    opacity: .9,
+                    color: '#fff',
+                }
+            });
+        }
+    </script>
+
+}

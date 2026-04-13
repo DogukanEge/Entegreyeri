@@ -1,0 +1,90 @@
+﻿@model PazaryeriEntegrasyon.WebApplication.Models.MarketplaceProductPrice
+
+@{
+    Guid guid = Guid.NewGuid();
+}
+<div class="modal fade show" id="priceAdjustModal@(guid)" style="display: block; padding-right: 17px;" aria-modal="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Ürün Bazlı Fiyat</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <description-tooltip description-for="AdjustmentPercentage" />
+                    <label for="exampleInputEmail1">Yüzdelik Bazda</label>
+                    <input type="number" class="form-control" id="percentageAdjustment" asp-for="AdjustmentPercentage" placeholder="%">
+                </div>
+                <div class="form-group">
+                    <description-tooltip description-for="SalePrice" />
+                    <label for="exampleInputEmail1">Satış Fiyatı</label>
+                    <input type="number" step="0.01" class="form-control" min="1" id="salePrice" value="@Model.SalePrice.ToString().Replace(',', '.')" asp-for="SalePrice" placeholder="0,00">
+                </div>
+                @if (Model.Marketplace != (int)PazaryeriEntegrasyon.WebApplication.Data.Constants.Marketplace.Hepsiburada)
+                {
+                    <div class="form-group">
+                        <description-tooltip description-for="ListPrice" />
+                        <label for="exampleInputEmail1">Liste Fiyatı</label>
+                        <input class="form-control" id="listPrice" asp-for="ListPrice" value="@Model.ListPrice" placeholder="0,00">
+                    </div>
+                }
+            <div class="form-group">
+                <label for="samePriceAdjustForVariants">Varyantlar İçin Aynı</label>
+                <input id="samePriceAdjustForVariants" type="checkbox" />
+            </div>
+            </div>
+
+            <input type="hidden" id="adjustmentMarketplace" asp-for="Marketplace" value="@Model.Marketplace" />
+            <input type="hidden" id="productVariantId" asp-for="ProductVariantId" value="@Model.ProductVariantId" />
+
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Kapat</button>
+                <button type="submit" class="btn btn-primary" onclick="savePriceAdjustment()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/js/site.js"></script>
+
+<script>
+    function savePriceAdjustment() {
+        let priceAdjustment = {};
+        let marketplace = document.getElementById('adjustmentMarketplace').value;
+        priceAdjustment.Marketplace = marketplace;
+
+        priceAdjustment.AdjustmentPercentage = document.getElementById('percentageAdjustment').value;
+        priceAdjustment.SalePrice = document.getElementById('salePrice').value;
+        priceAdjustment.ProductVariantId = document.getElementById('productVariantId').value;
+        priceAdjustment.SameAdjustmentForVariants = document.getElementById('samePriceAdjustForVariants').checked;
+
+        if (marketplace != 20)
+            priceAdjustment.ListPrice = document.getElementById('listPrice').value;
+
+        $.ajax(
+            {
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                url: '/Marketplace/SavePriceAdjustForProduct',
+                data: JSON.stringify(priceAdjustment),
+                success: function (data, textStatus, xhr) {
+                    if (data.statusCode == 200) {
+                        toastr.success(data.value);
+                    }
+                    else {
+                        toastr.error(data.value);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    toastr.error(xhr.responseText);
+                    console.log(xhr);
+                    console.log(status);
+                    console.log(error);
+                }
+            });
+    }
+</script>

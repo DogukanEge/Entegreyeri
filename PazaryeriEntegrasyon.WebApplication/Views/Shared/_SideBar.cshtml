@@ -1,0 +1,474 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using PazaryeriEntegrasyon.WebApplication.Data.Constants
+@inject SignInManager<PazaryeriEntegrasyon.WebApplication.Areas.Identity.ApplicationUser> SignInManager
+@inject UserManager<PazaryeriEntegrasyon.WebApplication.Areas.Identity.ApplicationUser> UserManager
+@{
+    var isAdmin = User.IsInRole(Roles.Admin);
+}
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+        <div class="info">
+            <a href="#" class="d-block">@UserManager.GetUserName(User) </a>
+        </div>
+    </div>
+
+
+    <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+            <li class="nav-item has-treeview">
+                <a asp-controller="Products" asp-action="List" class="nav-link">
+                    <i class="fab fa-product-hunt"></i>
+                    <p>
+                        Ürünlerim
+                    </p>
+                </a>
+            </li>
+
+            @*<li class="nav-item has-treeview">
+                    <a asp-controller="Marketplace" asp-action="ExistingPriceAdjustments" class="nav-link">
+                        <i class="fas fa-money-bill-alt"></i>
+                        <p>
+                            Ürün Fiyat Eşleştirmeleri
+                        </p>
+                    </a>
+                </li>*@
+
+            <li class="nav-item has-treeview">
+                <a asp-controller="Marketplace" asp-action="Orders" class="nav-link">
+                    <i class="fas fa-cash-register"></i>
+                    <p>Siparişlerim</p>
+                </a>
+            </li>
+
+            <li class="nav-item has-treeview">
+                <a href="#" class="nav-link">
+                    <i class="fas fa-cog"></i>
+                    <p>
+                        Ayarlar
+                        <i class="right fas fa-angle-left"></i>
+                    </p>
+                </a>
+                <ul class="nav-item nav-treeview" style="display:none;">
+                    <li class="nav-item">
+                        <a asp-controller="Settings" asp-action="ColumnSettings" class="nav-link">
+                            <i class="fas fa-equals"></i>
+                            <p>Genel Ayarlar</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a asp-controller="Settings" asp-action="KorgunSettings" class="nav-link">
+                            <i class="fab fa-korvue"></i>
+                            <p>Korgun Bilgileri</p>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            @if (User.IsInRole(Roles.Hepsiburada) || isAdmin)
+            {
+                //Hepsiburada menü
+                <li class="nav-item has-treeview">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-h-square"></i>
+                        <p>
+                            Hepsiburada
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>
+                    <ul class="nav nav-treeview" style="display: none;">
+                        <li class="nav-item">
+                            <a asp-controller="Configuration" asp-area="Hepsiburada" asp-action="Index" class="nav-link">
+                                <i class="fas fa-cog"></i>
+                                <p>Ayarlar</p>
+                            </a>
+                        </li>
+                        <li class="nav-item has-treeview">
+                            <a href="#" class="nav-link">
+                                <i class="far fa-handshake"></i>
+                                <p>
+                                    Eşleştirme Oluştur
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview" style="display: none;">
+                                <li class="nav-item">
+                                    <a asp-controller="Category" asp-area="Hepsiburada" asp-action="Pairings" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Kategori Eşleştirme</p>
+                                    </a>
+                                </li>
+                            </ul>
+                            <ul class="nav nav-treeview" style="display: none;">
+                                <li class="nav-item">
+                                    <a asp-controller="Category" asp-area="Hepsiburada" asp-action="ProductCategories" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Ürün Bazlı Kategori</p>
+                                    </a>
+                                </li>
+                            </ul>
+                            <ul class="nav nav-treeview" style="display: none;">
+                                <li class="nav-item">
+                                    <a asp-controller="Attribute" asp-area="Hepsiburada" asp-action="Pairings" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Özellik Eşleştirme</p>
+                                    </a>
+                                </li>
+                            </ul>
+
+                            <ul class="nav nav-treeview" style="display: none;">
+                                <li class="nav-item">
+                                    <a asp-controller="Brand" asp-area="Hepsiburada" asp-action="Pairings" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Marka Eşleştirme</p>
+                                    </a>
+                                </li>
+                            </ul>
+
+                        </li>
+                    </ul>
+                    <ul class="nav nav-treeview" style="display: none;">
+                        <li class="nav-item has-treeview">
+                            <a href="#" class="nav-link">
+                                <i class="fas fa-handshake"></i>
+                                <p>
+                                    Mevcut Eşleştirmeler
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview" style="display: none;">
+                                <li class="nav-item">
+                                    <a asp-controller="Category" asp-area="Hepsiburada" asp-action="Paired" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Eşleştirilmiş Kategoriler</p>
+                                    </a>
+                                </li>
+                            </ul>
+                            <ul class="nav nav-treeview" style="display: none;">
+                                <li class="nav-item">
+                                    <a asp-controller="Category" asp-area="Hepsiburada" asp-action="PairedProductCategories" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Ürün Bazlı Kategori</p>
+                                    </a>
+                                </li>
+                            </ul>
+                            <ul class="nav nav-treeview" style="display: none;">
+                                <li class="nav-item">
+                                    <a asp-controller="Brand" asp-area="Hepsiburada" asp-action="Paired" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Eşleştirilmiş Markalar</p>
+                                    </a>
+                                </li>
+                            </ul>
+                            <ul class="nav nav-treeview" style="display: none;">
+                                <li class="nav-item">
+                                    <a asp-controller="Attribute" asp-area="Hepsiburada" asp-action="Paired" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Eşleştirilmiş Özellikler</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="PublishedProducts" asp-area="Hepsiburada" asp-action="Index" class="nav-link">
+                                <i class="fas fa-list-ol"></i>
+                                <p>Satıştaki Ürünlerim</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+            }
+
+
+            @if (User.IsInRole(Roles.Trendyol) || isAdmin)
+            {
+                //Trendyol menü
+                <li class="nav-item has-treeview">
+                    <a href="#" class="nav-link">
+                        <i class="fab fa-tumblr-square"></i>
+                        <p>
+                            Trendyol
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>
+                    <ul class="nav nav-treeview" style="display: none;">
+                        <li class="nav-item">
+                            <a asp-controller="Configuration" asp-area="Trendyol" asp-action="Index" class="nav-link">
+                                <i class="fas fa-cog"></i>
+                                <p>Ayarlar</p>
+                            </a>
+                        </li>
+                        <li class="nav-item has-treeview">
+                            <a href="#" class="nav-link">
+                                <i class="far fa-handshake"></i>
+                                <p>
+                                    Eşleştirme Oluştur
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview" style="display: none;">
+                                <li class="nav-item">
+                                    <a asp-controller="GeneralAttributeMapping" asp-area="Trendyol" asp-action="Categories" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Genel Eşleştirme</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a asp-controller="Brand" asp-area="Trendyol" asp-action="Pairings" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Marka Eşleştirme</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a asp-controller="Category" asp-area="Trendyol" asp-action="Pairings" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Kategori Eşleştirme</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a asp-controller="Category" asp-area="Trendyol" asp-action="ProductCategories" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Ürün Bazlı Kategori</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a asp-controller="Attribute" asp-area="Trendyol" asp-action="Pairingsv2" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Özellik Eşleştirme</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                    <ul class="nav nav-treeview" style="display: none;">
+                        <li class="nav-item has-treeview">
+                            <a href="#" class="nav-link">
+                                <i class="fas fa-handshake"></i>
+                                <p>
+                                    Mevcut Eşleştirmeler
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview" style="display: none;">
+                                <li class="nav-item">
+                                    <a asp-controller="Brand" asp-area="Trendyol" asp-action="Paired" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Eşleştirilmiş Markalar</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a asp-controller="Category" asp-area="Trendyol" asp-action="Paired" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Eşleştirilmiş Kategoriler</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a asp-controller="Category" asp-area="Trendyol" asp-action="PairedProductCategories" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Ürün Bazlı Kategori</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a asp-controller="Attribute" asp-area="Trendyol" asp-action="Paired" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Eşleştirilmiş Özellikler</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <ul class="nav nav-treeview" style="display:none;">
+                        <li class="nav-item has-treeview">
+                            <a href="#" class="nav-link">
+                                <i class="fa fa-ban"> </i>
+                                <p>
+                                    Pasiflik Kuralları
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview" style="display: none;">
+                                <li class="nav-item">
+                                    <a asp-controller="Marketplace" asp-action="BlockBrand" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Marka Bazlı</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a asp-controller="Marketplace" asp-action="BlockCategory" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Kategori Bazlı</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a asp-controller="Marketplace" asp-action="BlockProduct" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Ürün Bazlı</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                    <ul class="nav nav-treeview" style="display:none;">
+                        <li class="nav-item has-treeview">
+                            <a href="#" class="nav-link">
+                                <i class="fas fa-clipboard-list"></i>
+                                <p>
+                                    Mevcut Pasiflik Kuralları
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview" style="display: none;">
+                                <li class="nav-item">
+                                    <a asp-controller="Marketplace" asp-action="BlockedBrands" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Marka Bazlı</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a asp-controller="Marketplace" asp-action="BlockedCategories" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Kategori Bazlı</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a asp-controller="Marketplace" asp-action="BlockedProducts" class="nav-link">
+                                        <i class="far fa-dot-circle nav-icon"></i>
+                                        <p>Ürün Bazlı</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="PublishedProducts" asp-area="Trendyol" asp-action="Index" class="nav-link">
+                                <i class="fas fa-list-ol"></i>
+                                <p>Satıştaki Ürünlerim</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="YellowList" asp-area="Trendyol" asp-action="Index" class="nav-link">
+                                <i class="fas fa-comment-slash"></i>
+                                <p>Güncellenmeyecekler</p>
+                            </a>
+                        </li>
+                    </ul>
+
+                </li>
+
+            }
+
+
+            <li class="nav-item has-treeview">
+                <a href="#" class="nav-link">
+                    <i class="fas fa-server"></i>
+                    <p>
+                        Sistem
+                        <i class="right fas fa-angle-left"></i>
+                    </p>
+                </a>
+                <ul class="nav-item nav-treeview" style="display:none;">
+                    <li class="nav-item">
+                        <a asp-controller="System" asp-action="Integration" class="nav-link">
+                            <i class="fas fa-sitemap"></i>
+                            <p>Entegrasyon</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a asp-controller="System" asp-action="IntegrationHistory" class="nav-link">
+                            <i class="fas fa-search-location"></i>
+                            <p>Entegrasyon Geçmişi</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a asp-controller="System" asp-action="RequestHistory" class="nav-link">
+                            <i class="fas fa-history"></i>
+                            <p>Pazaryeri İstekleri</p>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+            @if (isAdmin)
+            {
+                //Admin area
+                <li class="nav-item has-treeview">
+                    <a href="#" class="nav-link">
+                        <i class="fa fa-lock"></i>
+                        <p>
+                            Yönetim
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>
+                    <ul class="nav nav-treeview" style="display: none;">
+                        <li class="nav-item">
+                            <a asp-controller="Integration" asp-area="Admin" asp-action="Settings" class="nav-link">
+                                <i class="fas fa-cog"></i>
+                                <p>Ayarlar</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item has-treeview">
+                            <a href="#" class="nav-link">
+                                <i class="fa fa-user"></i>
+                                <p>
+                                    Kullanıcı İşlemleri
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview" style="display: none;">
+                                <li class="nav-item">
+                                    <a asp-controller="Users" asp-area="Admin" asp-action="Index" class="nav-link">
+                                        <i class="fa fa-users"></i>
+                                        <p>Kayıtlı Kullanıcılar</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a asp-controller="Users" asp-area="Admin" asp-action="CreateUser" class="nav-link">
+                                        <i class="fa fa-user-plus"></i>
+                                        <p>Yeni Kullanıcı</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item has-treeview">
+                            <a href="#" class="nav-link">
+                                <i class="fas fa-list-ol"></i>
+                                <p>
+                                    Zamanlı Görevler
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview" style="display: none;">
+                                <li class="nav-item">
+                                    <a asp-controller="Tasks" asp-area="Admin" asp-action="Index" class="nav-link">
+                                        <i class="fas fa-tasks"></i>
+                                        <p>Son Çalışmalar</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a asp-controller="Tasks" asp-area="Admin" asp-action="List" class="nav-link">
+                                        <i class="fas fa-list"></i>
+                                        <p>Geçmiş Çalışmalar</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                    </ul>
+                </li>
+            }
+
+            <li class="nav-item has-treeview">
+                <form asp-area="Identity" id="logoutForm" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                </form>
+                <a onclick="document.getElementById('logoutForm').submit();" class="nav-link">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <p>
+                        Çıkış
+                    </p>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>

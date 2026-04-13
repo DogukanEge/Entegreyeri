@@ -1,0 +1,102 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject UserManager<PazaryeriEntegrasyon.WebApplication.Areas.Identity.ApplicationUser> userManager
+@inject RoleManager<PazaryeriEntegrasyon.WebApplication.Areas.Identity.ApplicationRole> roleManager
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Kullanıcı Oluştur</h3>
+    </div>
+    @*<form asp-area="Admin" asp-controller="Users" asp-action="RegisterNewUser" method="post">*@
+        <div class="card-body">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" class="form-control" id="email" placeholder="Email" name="email">
+            </div>
+            <div class="form-group">
+                <label>Şifre</label>
+                <input type="password" class="form-control" id="password" placeholder="Şifre" name="password">
+            </div>
+            <div class="form-group">
+                <label>Şifre Tekrar</label>
+                <input type="password" class="form-control" id="confirm-password" placeholder="Şifre Tekrar" name="confirmPassword">
+            </div>
+            <div class="form-group">
+                <label>Açılacak Pazaryerleri</label>
+                <select class="select2" multiple style="width: 100%;" name="marketplaces" id="marketplaces">
+                    @foreach (var role in roleManager.Roles.Where(o => o.Name != "Admin"))
+                    {
+                        <option>@role.Name</option>
+                    }
+                </select>
+            </div>            
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary" onclick="createNewUser()">Oluştur</button>
+        </div>
+    @*</form>*@
+</div>
+
+
+@section Styles {
+    <link href="~/plugins/select2/css/select2.min.css" rel="stylesheet" />
+    <link href="~/plugins/bootstrap-datepicker/bootstrap-datepicker.css" rel="stylesheet" />
+
+
+}
+
+
+@section Scripts{
+    <script src="~/plugins/select2/js/select2.js"></script>
+    <script src="~/plugins/bootstrap-datepicker/bootstrap-datepicker.js" charset="iso-8859-9"></script>
+
+
+    <script>
+        $(document).ready(function () {
+            $(".select2").select2({
+                allowClear: false,
+                tags: false,
+                placeholder: "Açılacak pazaryerlerini seçiniz."
+            });
+        });
+    </script>
+
+<script>
+    function createNewUser() {
+        let email = document.getElementById('email').value;
+        let password = document.getElementById('password').value;
+        let confirmPassword = document.getElementById('confirm-password').value;
+        let marketplacesElements = $(document.getElementById('marketplaces')).select2('data');
+        let marketplaces = Array.from(marketplacesElements, x => x.text);
+        let user = {}
+        user.Email = email;
+        user.Password = password;
+        user.ConfirmPassword = confirmPassword;
+        user.Marketplaces = marketplaces;
+        console.log(user);
+
+
+        $.ajax(
+            {
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                url: 'RegisterNewUser',
+                data: JSON.stringify(user),
+                success: function (data, textStatus, xhr) {
+                    if (xhr.status == 200) {
+                        toastr.success(data);
+                    }            
+                    else {
+                        toastr.error(data);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.log(xhr.responseText);
+                    console.log(status);
+                    console.log(error);
+                    toastr.error(xhr.responseText);
+                }
+            });
+    }
+</script>
+}

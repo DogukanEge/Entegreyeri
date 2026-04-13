@@ -1,0 +1,115 @@
+﻿@model PazaryeriEntegrasyon.WebApplication.Models.Product
+
+<div id="derivedTab">
+    <div class="card card-primary card-outline">
+        <div class="card-header ui-sortable-handle" style="cursor: move;">
+            <h3 class="card-title">
+                <i class="fas fa-info mr-1"></i>
+                Ürün Türetme
+            </h3>
+            <div class="card-tools">
+                <button type="button" class="btn btn-sm" data-card-widget="collapse" data-toggle="tooltip" title="Collapse">
+                    <i class="fas fa-minus"></i>
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="form-group">
+                <label>Bağlı Ürün</label>
+                <select class="form-control" id="derived-product-base-product">
+                    <option selected disabled>Ürün Seçiniz</option>
+                    @foreach (var variant in Model.ProductVariants)
+                    {
+                        string optionText = variant.Barcode.ToString();
+
+                        if (!string.IsNullOrWhiteSpace(variant.YTanim))
+                        {
+                            optionText += " || " + variant.XTanim;
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(variant.YTanim))
+                        {
+                            optionText += " || " + variant.YTanim;
+                        }
+
+                        <option value="@variant.Id">@optionText</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group pb-0 mb-0  pt-1">
+                <input type="checkbox" id="derived-product-generate-barcode" checked onchange="barcodeStateChanged()"/>
+                <label>&nbsp; Otomatik Barkod Oluştur</label>
+            </div>
+
+
+            <div class="form-group" style="display:none;" id="derived-product-barcode-group">
+                <label>Ürün Barkodu</label>
+                <input class="form-control" id="derived-product-barcode" />
+            </div>
+
+
+            <div class="form-group">
+                <label>Ürün İsmi</label>
+                <input class="form-control" id="derived-product-name" />
+            </div>
+
+            <div class="form-group">
+                <label>Ürün Açıklaması</label>
+                <input class="form-control" id="derived-product-description" />
+            </div>
+
+            <div class="form-group">
+                <label>Bağlı Ürüne Göre Adet</label>
+                <input class="form-control" type="number" id="derived-product-piece" />
+            </div>
+
+            <div class="form-group">
+                <label>Satış Fiyatı</label>
+                <input class="form-control" type="number" id="derived-product-sale-price" />
+            </div>
+
+            <div class="form-group">
+                <label>Liste Fiyatı</label>
+                <input class="form-control" type="number" id="derived-product-list-price" />
+            </div>
+
+            <div class="form-group">
+                <input type="checkbox" id="derived-product-extra-picture" onchange="pictureCheckChanged()" />
+                <label> &nbsp; Bağlı Ürün Dışında Resim Kullan</label>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="card card-success card-outline" style="display:none;" id="picture-card">
+        <div class="card-header ui-sortable-handle" style="cursor: move;">
+            <h3 class="card-title">
+                <i class="fas fa-images mr-1"></i>
+                Ürün Resimleri
+            </h3>
+            <div class="card-tools">
+                <button type="button" class="btn btn-primary btn-sm" onclick="addPictureRow()">
+                    <i class="fas fa-plus"></i> Yeni
+                </button>
+                <button type="button" class="btn btn-sm" data-card-widget="collapse" data-toggle="tooltip" title="Collapse" collapsed>
+                    <i class="fas fa-minus"></i>
+                </button>
+            </div>
+        </div>
+        <div class="card-body" id="picture-card-body">
+            <div class="input-group mb-2">
+                <input class="form-control" placeholder="Resim URL" id="pictureUrl">
+                <div class="input-group-append">
+                    <button class="btn btn-danger btn-sm" onclick="removePictureRow(this)">
+                        <i class="far fa-trash-alt">Kaldır</i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn btn-primary btn-sm float-right" onclick="saveDerivedProduct()">
+        <i class="far fa-save"></i>
+        Kaydet
+    </button>
+</div>

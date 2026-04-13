@@ -1,0 +1,115 @@
+@page
+@model MarketplaceFusion.Web.Pages.Seo.TransferHubModel
+@using MarketplaceFusion.Domain.Enums
+@{
+    ViewData["Title"] = "SEO Transfer Hub";
+    var marketplaces = Enum.GetValues<Marketplace>()
+        .Where(x => x != Marketplace.Unknown)
+        .OrderBy(x => (int)x)
+        .ToList();
+}
+
+<h1>SEO Transfer Hub</h1>
+<p>Aktif workspace: <strong>@Model.ActiveWorkspaceName</strong>. Yalnizca kalite kapisindan gecen urunler aktarim kuyruguna girer.</p>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="notice">@Model.Message</div>
+}
+
+<section class="stats-grid">
+    <article class="stat-card">
+        <h3>Kuyrukta</h3>
+        <strong>@Model.QueuedCount</strong>
+    </article>
+    <article class="stat-card">
+        <h3>Bloklanan</h3>
+        <strong>@Model.BlockedCount</strong>
+    </article>
+    <article class="stat-card">
+        <h3>Yayinlanan</h3>
+        <strong>@Model.PublishedCount</strong>
+    </article>
+</section>
+
+<section class="panel">
+    <h3>1) Transfer Plani Olustur</h3>
+    <form method="post" asp-page-handler="Plan" asp-route-target="@Model.SelectedTarget" class="stack-form">
+        <label>Hedef Pazaryeri</label>
+        <select asp-for="TargetMarketplaceName">
+            @foreach (var marketplace in marketplaces)
+            {
+                <option value="@marketplace">@marketplace</option>
+            }
+        </select>
+
+        <label>Minimum SEO Skoru</label>
+        <input type="number" asp-for="MinSeoScore" min="0" max="100" />
+
+        <label class="checkbox-row">
+            <input type="checkbox" asp-for="ApprovedOnly" />
+            Sadece Approved durumundakileri kuyruğa al
+        </label>
+
+        <button class="btn-primary" type="submit">Planla (Quality Gate)</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h3>2) Kuyruktakileri Yayina Al</h3>
+    <form method="post" asp-page-handler="Execute" asp-route-target="@Model.SelectedTarget" class="inline-form">
+        <label>Maksimum kayit</label>
+        <input type="number" asp-for="ExecuteCount" min="1" max="500" style="max-width:140px;" />
+        <button class="btn-primary" type="submit">Yayinla</button>
+    </form>
+    <div class="actions-row">
+        <a class="btn-ghost" asp-page="/Seo/TransferHub">Tum hedefler</a>
+        @foreach (var marketplace in marketplaces)
+        {
+            <a class="btn-ghost" asp-page="/Seo/TransferHub" asp-route-target="@marketplace">@marketplace</a>
+        }
+        <a class="btn-ghost" asp-page="/Seo/Workbench">SEO Workbench</a>
+    </div>
+</section>
+
+<section class="panel">
+    <h3>Transfer Karar Listesi</h3>
+    @if (!Model.Tasks.Any())
+    {
+        <p>Henuz transfer kaydi yok. Once planlama adimini calistir.</p>
+    }
+    else
+    {
+        <table class="alias-table">
+            <thead>
+                <tr>
+                    <th>Durum</th>
+                    <th>Hedef</th>
+                    <th>Kaynak</th>
+                    <th>Urun</th>
+                    <th>Varyant</th>
+                    <th>Skor</th>
+                    <th>Gerekce</th>
+                    <th>Guncelleme</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var task in Model.Tasks)
+                {
+                    <tr>
+                        <td>
+                            <span class="status-chip @(task.DecisionStatus == "Queued" || task.DecisionStatus == "Published" ? "ok" : "warn")">@task.DecisionStatus</span>
+                        </td>
+                        <td>@task.TargetMarketplace</td>
+                        <td>@task.SourceLabel @(string.IsNullOrWhiteSpace(task.SourceMarketplace) ? "" : $"/ {task.SourceMarketplace}")</td>
+                        <td>@task.SourceProductId</td>
+                        <td>@(task.SourceVariantId ?? "-")</td>
+                        <td>@task.SeoScore</td>
+                        <td>@task.DecisionReason</td>
+                        <td>@task.UpdatedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>

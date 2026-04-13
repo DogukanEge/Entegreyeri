@@ -1,0 +1,114 @@
+﻿@model List<PazaryeriEntegrasyon.WebApplication.Models.CategoryPriceAdjustment>
+@*
+    For more information on enabling MVC for empty projects, visit http://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+<div class="card card-default">
+    <div class="card-header">
+        Kategoriye Göre Fiyatlandırma
+    </div>
+    <div class="card-body">
+        @foreach (var category in Model)
+        {
+            Random rand = new Random();
+        <div class="form-group row">
+            <div class="col-sm-2">
+                <label class="col-form-label">@category.Category.KorgunKod</label>
+            </div>
+            <div class="col-sm-2">
+                <label class="col-form-label">@category.Category.Name</label>
+            </div>
+
+            <div class="col-sm-7" id="adjustRow">
+                <input type="hidden" value="@category.Category.Id" id="Id@(category.Category.Id)" />
+                @if (category.AdjustPercentage != 0)
+                {
+                    <input class="form-control" type="number" id="AdjustValue@(category.Category.Id)" value="@category.AdjustPercentage" />
+                }
+                else
+                {
+                    <input class="form-control" type="number" id="AdjustValue@(category.Category.Id)" placeholder="Yüzdelik artış Örn:(@rand.Next(0, 70))" />
+                }
+
+            </div>
+
+            <div class="col-sm-1">
+                <button class="btn btn-danger" onclick="removeCategoryPriceAdjust(@category.Category.Id)"><i class="fas fa-trash-alt"></i>Kaldır</button>
+            </div>
+
+        </div>
+        }
+        <button type="submit" value="Kaydet" class="btn btn-block btn-primary" onclick="saveTrendyolBrandMapping()">Kaydet </button>
+    </div>
+</div>
+
+
+
+<script>
+    function removeCategoryPriceAdjust(categoryId) {
+
+            $.ajax(
+            {
+                type: 'GET',
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                url: '/Marketplace/RemoveCategoryPriceAdjust?categoryId=' + categoryId +'&marketplace=@ViewBag.Marketplace',
+                    success: function (data, textStatus, xhr) {
+                        console.log(data);
+                        console.log(xhr);
+                        if (data.statusCode == 200) {
+                            toastr.success(data.value);
+                            document.getElementById('AdjustValue' + categoryId).value = "";
+                            document.getElementById('AdjustValue' + categoryId).placeholder = "Yüzdelik artış Örn:(48)";
+                    }
+                        else {
+                            toastr.error(data.value);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.log(xhr);
+                    console.log(status);
+                    console.log(error);
+                }
+            });
+
+    }
+
+      function saveTrendyolBrandMapping() {
+            let selectList = document.querySelectorAll('#adjustRow');
+            let pairings = new Array();
+
+
+            selectList.forEach((element) => {
+            if(element.children[1].value !== ""){
+                    let pair = {};
+                    pair.CategoryId = element.children[0].value;
+                    pair.AdjustPercentage = element.children[1].value;
+                    console.log(pair);
+                    pairings.push(pair);
+            }});
+
+
+            $.ajax(
+                {
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+                    url: '/Marketplace/SaveCategoryPriceAdjust?marketplace=@ViewBag.Marketplace',
+                    data: JSON.stringify(pairings),
+                    success: function (data, textStatus, xhr) {
+                        if (xhr.status == 200) {
+                            toastr.success(data);
+                        }
+                        else {
+                            toastr.error(data);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log(xhr);
+                        console.log(status);
+                        console.log(error);
+                    }
+                });
+        }
+</script>

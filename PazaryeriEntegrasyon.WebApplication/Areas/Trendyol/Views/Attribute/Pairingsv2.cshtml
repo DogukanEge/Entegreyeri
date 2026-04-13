@@ -1,0 +1,747 @@
+﻿@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+@model X.PagedList.StaticPagedList<PazaryeriEntegrasyon.WebApplication.Areas.Trendyol.ViewModels.TrendyolAttributePairingsVM2>
+
+@{
+    ViewData["Title"] = "AttributePairing";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card">
+    <div class="card-header ui-sortable-handle" style="cursor: move;">
+        <h3 class="card-title">
+            Filtrele
+        </h3>
+        <div class="card-tools">
+            <button type="button" class="btn btn-sm" data-card-widget="collapse" data-toggle="tooltip" title="Collapse">
+                <i class="fas fa-minus"></i>
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <form asp-controller="Attribute" asp-area="Trendyol" asp-action="Pairingsv2" method="get">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group form-inline">
+                        <div class="col-md-2">
+                            <label for="exampleInputEmail1" class="float-left">Kategori</label>
+                        </div>
+                        <div class="col-md-10">
+                            @await Component.InvokeAsync("CategorySelectList", new { preSelectedValue = ViewBag.FilterCategory })
+                        </div>
+                    </div>
+
+                    <div class="form-group form-inline">
+                        <div class="col-md-2">
+                            <label for="exampleInputEmail1" class="float-left">Ürün Kodu</label>
+                        </div>
+                        <div class="col-md-10">
+                            <input class="form-control" name="sku" placeholder="Ürün Kodu" value="@ViewBag.FilterSKU" style="width:90%">
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="checkbox">
+                            <label for="outOfStockCheck">
+                                Stokta Olmayanları Gizle
+                                @if (ViewBag.HideOutOfStock == "on")
+                                {
+                                    <input id="outOfStockCheck" type="checkbox" data-val="true" name="hideOutOfStock" checked />
+                                }
+                                else
+                                {
+                                    <input id="outOfStockCheck" type="checkbox" name="hideOutOfStock" data-val="true" />
+
+                                }
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group form-inline">
+                        <div class="col-md-2">
+                            <label for="exampleInputEmail1">Marka</label>
+                        </div>
+                        <div class="col-md-10">
+                            @await Component.InvokeAsync("BrandSelectList", new { preSelectedValue = ViewBag.FilterBrand })
+                        </div>
+                    </div>
+
+                    <div class="form-group form-inline">
+                        <div class="col-md-2">
+                            <label for="exampleInputEmail1">Barkod</label>
+                        </div>
+                        <div class="col-md-10">
+                            <input class="form-control" name="barcode" placeholder="Barkod" value="@ViewBag.FilterBarcode" style="width:90%">
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="col-md-12 text-center">
+                    <button type="submit" formmethod="post" id="singlebutton" name="singlebutton" class="btn btn-primary"> <i class="fas fa-search"></i> Arama</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Trendyol Özellik Eşleştirmeleri</h3>
+        <div class="float-right">
+        </div>
+
+    </div>
+    <!-- /.card-header -->
+    <div class="card-body">
+        <div id="tableWrapper" class="dataTables_wrapper dt-bootstrap4">
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                </div>
+                <div class="col-sm-12 col-md-6">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <table class="table table-bordered table-hover" role="grid">
+                        <thead>
+                            <tr role="row">
+                                <th width="10%"></th>
+                                <th>Resim</th>
+                                <th width="15%">SKU</th>
+                                <th width="25%">Barkod</th>
+                                <th width="15%">İsim</th>
+                                <th width="10%">Korgun Kategori</th>
+                                <th>Trendyol Kategori</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                bool hasOtherColorVariants = Model.Select(o => o.ProductVariant).Where(o => o.ParentProductId == item.ProductVariant.ParentProductId).Select(o => o.XKod).Distinct().Count() != 1;
+                                string imgSrc = item.ProductVariant.ProductPictures.OrderBy(o => o.DisplayOrder).FirstOrDefault() != null ? item.ProductVariant.ProductPictures.OrderBy(o => o.DisplayOrder).First().URL : "notfound";
+
+                                if (item.HasProcessedAttributes)
+                                {
+                                    <tr style="background-color:#7ced826b">
+                                        <td>
+                                            <span data-toggle="collapse" data-target="#collapse@(item.ProductVariant.Id)" class="btn btn-info btn-flat accordion-toggle" onclick="showHideClicked(@item.ProductVariant.Id)">
+                                                <i class="fas fa-angle-double-down" id="showBtn@(item.ProductVariant.Id)"> Göster</i>
+                                            </span>
+                                        </td>
+                                        <td><img loading="lazy" src="@imgSrc" width="80px" class="img-fluid" /></td>
+                                        <td>@item.ProductVariant.ParentProduct.SKU</td>
+                                        <td>@item.ProductVariant.Barcode</td>
+
+                                        @if (item.ProductVariant.ProductType == (int)PazaryeriEntegrasyon.WebApplication.Data.Constants.ProductType.Derived)
+                                        {
+                                        }
+                                        else
+                                        {
+                                            <td>@item.ProductVariant.ParentProduct.Name</td>
+                                        }
+
+                                        <td>@item.ProductVariant.ParentProduct.Category.Name</td>
+                                        <td>@item.TrendyolCategoryMapping.TrendyolCategoryName</td>
+                                    </tr>
+                                }
+                                else
+                                {
+                        <tr>
+                            <td>
+                                <span data-toggle="collapse" data-target="#collapse@(item.ProductVariant.Id)" class="btn btn-info btn-flat accordion-toggle" onclick="showHideClicked(@item.ProductVariant.Id)">
+                                    <i class="fas fa-angle-double-down" id="showBtn@(item.ProductVariant.Id)"> Göster</i>
+                                </span>
+                            </td>
+                            <td><img loading="lazy" src="@imgSrc" width="80px" class="img-fluid" /></td>
+                            <td>@item.ProductVariant.ParentProduct.SKU</td>
+                            <td>@item.ProductVariant.Barcode</td>
+
+                            @if (item.ProductVariant.ProductType == (int)PazaryeriEntegrasyon.WebApplication.Data.Constants.ProductType.Derived)
+                            {
+                                <td>@item.ProductVariant.GeneratedName</td>
+                            }
+                            else
+                            {
+                                <td>@item.ProductVariant.ParentProduct.Name</td>
+                            }
+
+                            <td>@item.ProductVariant.ParentProduct.Category.KorgunKod</td>
+                            <td>@item.TrendyolCategoryMapping.TrendyolCategoryName</td>
+                        </tr>
+                                }
+
+
+                                <tr>
+                                    <td colspan="7" class="hiddenRow">
+                                        <div class="accordian-body collapse" id="collapse@(item.ProductVariant.Id)">
+                                            <table class="table table-bordered table-hover" role="grid" style="width:100%">
+                                                <thead>
+                                                    <tr role="row">
+                                                        <th>Barkod</th>
+                                                        <th>Renk Kod</th>
+                                                        <th>Renk Tanım</th>
+                                                        <th>Beden Kod</th>
+                                                        <th>Beden Tanım</th>
+                                                        @*<th>Fiyat</th>*@
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>@item.ProductVariant.Barcode</td>
+                                                        <td>@item.ProductVariant.XKod</td>
+                                                        <td>@item.ProductVariant.XTanim</td>
+                                                        <td>@item.ProductVariant.YKod</td>
+                                                        <td>@item.ProductVariant.YTanim</td>
+                                                        @*<td>
+                                                                <input id="priceAdjustment@(item.ProductVariant.Id)" type="button" class="btn btn-sm btn-primary" onclick="initPriceAdjustModal(@item.ProductVariant.Id)"
+                                                                       data-url="@Url.Action("GetPriceAdjustmentForProduct", "Marketplace", new { productVariantId = item.ProductVariant.Id, marketplace = (int)PazaryeriEntegrasyon.WebApplication.Data.Constants.Marketplace.Trendyol})"
+                                                                       data-productId="@(item.ProductVariant.Id)" value="Fiyat Düzenleme" />
+                                                            </td>*@
+                                                    </tr>
+                                                    @if (item.CategoryDTO.CategoryAttributes.Count == 0 && !item.HasProcessedAttributes)
+                                                    {
+                                                        <tr>
+                                                            <td colspan="6">
+                                                                <table class="table table-bordered table-hover" role="grid" style="width:100%">
+                                                                    <thead>
+                                                                        <tr role="row">
+                                                                            <th>Ürünü Yayına Al</th>
+                                                                            <th></th>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        @{var guid = Guid.NewGuid();}
+                                                                        <tr id="attributePair" match-id="@guid">
+                                                                            <td>Ürünü Yayınla</td>
+                                                                            <td>
+                                                                                <input type="checkbox" class="form-check" pair-guid="@guid"
+                                                                                       product-barcode="@item.ProductVariant.Barcode" product-variant-id="@item.ProductVariant.Id"
+                                                                                       product-id="@item.ProductVariant.ParentProductId" />
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                    else
+                                                    {
+                                                        <tr>
+                                                            <td colspan="6">
+                                                                <table class="table table-bordered table-hover" role="grid" style="width:100%">
+                                                                    <thead>
+                                                                        <tr role="row">
+                                                                            <th>Özellik</th>
+                                                                            <th>Zorunlu</th>
+                                                                            <th>Özel Değer</th>
+                                                                            <th>Değer</th>
+                                                                            <th>Varyantlarda Aynı</th>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        @foreach (var attribute in item.CategoryDTO.CategoryAttributes)
+                                                                        {
+                                                                            var guid = Guid.NewGuid();
+                                                                            <tr id="attributePair" match-id="@guid">
+                                                                                <td>@attribute.Attribute.Name</td>
+                                                                                <td>
+                                                                                    @if ((bool)attribute.Required)
+                                                                                    {
+                                                                                        <i class="fa fa-check" style="color:green;"></i>
+                                                                                    }
+                                                                                    else
+                                                                                    {
+                                                                                        <i class="fa fa-times" style="color:red;"></i>
+                                                                                    }
+                                                                                </td>
+                                                                                <td>
+                                                                                    @if ((bool)attribute.AllowCustom)
+                                                                                    {
+                                                                                        <i class="fa fa-check" style="color:green;"></i>
+
+                                                                                    }
+                                                                                    else
+                                                                                    {
+                                                                                        <i class="fa fa-times" style="color:red;"></i>
+                                                                                    }
+                                                                                </td>
+                                                                                <td>
+                                                                                    @if (!(bool)attribute.AllowCustom)
+                                                                                    {
+
+                                                                                        <select class="attributeSelect" pair-guid="@guid" onchange="selectChanged(@item.ProductVariant.ParentProductId, '@attribute.Attribute.Id', this)" product-barcode="@item.ProductVariant.Barcode" product-variant-id="@item.ProductVariant.Id" style="width: 100%" product-id="@item.ProductVariant.ParentProductId" trendyol-attribute-id="@attribute.Attribute.Id" trendyol-attribute-name="@attribute.Attribute.Name">
+                                                                                            <option></option>
+                                                                                            @foreach (var attributeValue in attribute.AttributeValues)
+                                                                                            {
+                                                                                                <option value="@attributeValue.Id">
+                                                                                                    @attributeValue.Name
+                                                                                                </option>
+                                                                                            }
+                                                                                        </select>
+                                                                                    }
+                                                                                    else
+                                                                                    {
+
+                                                                                        @if (attribute.Attribute.Name == "Renk")
+                                                                                        {
+                                                                                            <div class="input-group">
+                                                                                                <div class="input-group-prepend">
+                                                                                                    <button class="btn btn-outline-secondary" type="button" onclick="defaultColor('@item.ProductVariant.XTanim', '@item.ProductVariant.Id-@attribute.Attribute.Id')">Korgün Rengini Kullan</button>
+                                                                                                </div>
+                                                                                                <input class="form-control" pair-guid="@guid" id="@item.ProductVariant.Id-@attribute.Attribute.Id" onchange="fieldTextChanged(@item.ProductVariant.ParentProductId, '@attribute.Attribute.Id', this)" product-barcode="@item.ProductVariant.Barcode" product-variant-id="@item.ProductVariant.Id" product-id="@item.ProductVariant.ParentProductId" trendyol-attribute-id="@attribute.Attribute.Id" trendyol-attribute-name="@attribute.Attribute.Name" />
+                                                                                            </div>
+                                                                                        }
+                                                                                        else
+                                                                                        {
+                                                                                            <input class="form-control" pair-guid="@guid" onchange="fieldTextChanged(@item.ProductVariant.ParentProductId, '@attribute.Attribute.Id', this)" product-barcode="@item.ProductVariant.Barcode" product-variant-id="@item.ProductVariant.Id" product-id="@item.ProductVariant.ParentProductId" trendyol-attribute-id="@attribute.Attribute.Id" trendyol-attribute-name="@attribute.Attribute.Name" />
+                                                                                        }
+
+                                                                                    }
+                                                                                </td>
+                                                                                @{
+                                                                                    bool colorAttribute = attribute.Attribute.Name.Contains("Renk");
+                                                                                }
+                                                                                @if ((attribute.Attribute.Name.Contains("Renk") && hasOtherColorVariants) || attribute.Attribute.Name.Contains("Beden"))
+                                                                                {
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <td>
+                                                                                        <input type="checkbox" data-toggle="toggle" data-on="E" data-off="H" product-variant-id="@item.ProductVariant.Id" product-id="@item.ProductVariant.ParentProductId" trendyol-attribute-id="@attribute.Attribute.Id" onchange="toggleChangeEvent(@item.ProductVariant.ParentProductId, '@attribute.Attribute.Id', this)">
+                                                                                    </td>
+                                                                                }
+                                                                            </tr>
+                                                                        }
+                                                                    </tbody>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        @Html.PagedListPager((IPagedList)Model, page => Url.Action("Pairingsv2", "Attribute", new
+        {
+            pageNumber = page,
+            hideOutOfStock = ViewBag.HideOutOfStock,
+                             brandSelect = ViewBag.FilterBrand,
+            categorySelect = ViewBag.FilterCategory,
+            barcode = ViewBag.FilterBarcode,
+            sku = ViewBag.FilterSKU
+        }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+
+        <button value="Kaydet" class="btn btn-block btn-primary" onclick="saveTrendyolAttributeMapping()">Kaydet </button>
+    </div>
+    <!-- /.card-body -->
+</div>
+
+
+
+<div id='priceModal' class='modal hide fade in'>
+    <div id='priceModalContainer'>
+    </div>
+</div>
+
+
+@section Styles{
+    <link href="~/plugins/select2/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/css/bootstrap4-toggle.min.css" rel="stylesheet">
+}
+
+
+@section Scripts{
+
+    <script src="~/plugins/select2/js/select2.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/js/bootstrap4-toggle.min.js"></script>
+
+
+    <script>
+        $(document).ready(function () {
+            $(".attributeSelect").select2({
+                allowClear: true,
+                tags: false,
+                placeholder: "Değer Seçiniz...",
+                language: "tr"
+            });
+        });
+    </script>
+
+    <script>
+        function defaultColor(color, inputId) {
+            let element = document.getElementById(inputId);
+            element.value = color.toString();
+
+            const e = new Event("change");
+            element.dispatchEvent(e);
+
+        }
+    </script>
+
+    <script>
+        function selectChanged(mainProductId, hbAttributeId, element) {
+            //aynı main producta ait diğer selectlistlerin çekilmesi.
+            var selectLists = document.querySelectorAll("select[product-id='" + mainProductId + "'][trendyol-attribute-id='" + hbAttributeId + "']");
+            selectLists = Array.from(selectLists);
+            var productVariantId = element.getAttribute("product-variant-id");
+
+            //toggle aktifse aktif elemanları oku - diğer selectlistlerdede aynı elemanları seçili duruma getir
+            var shouldPreSelect = document.querySelector("input[data-toggle='toggle'][product-id='" + mainProductId + "'][trendyol-attribute-id='" + hbAttributeId + "'][product-variant-id='" + productVariantId + "']").checked;
+
+            if (shouldPreSelect) {
+                let pairings = new Array();
+                var selectedItems = $(element).select2('data');
+
+
+                const index = selectLists.indexOf(element);
+                if (index > -1) {
+                    selectLists.splice(index, 1);
+                }
+
+                Array.from(selectedItems).forEach((el) => {
+                    let pair = {};
+                    pair.HBAttributeId = hbAttributeId;
+                    pair.HBAttributeValueName = el.element.text;
+                    pair.HBAttrributeValueId = el.element.value;
+                    pairings.push(pair);
+                });
+
+                let selectedVals = new Array();
+                pairings.forEach((pair) => { selectedVals.push(pair.HBAttrributeValueId) });
+
+                selectLists.forEach((selectList) => {
+                    $(selectList).val(selectedVals);
+                    $(selectList).trigger('change'); // Notify any JS components that the value changed
+                });
+            }
+        }
+
+        function fieldTextChanged(mainProductId, hbAttributeId, element) {
+            var productVariantId = element.getAttribute("product-variant-id");
+            var shouldPreSelect = document.querySelector("input[data-toggle='toggle'][product-id='" + mainProductId + "'][trendyol-attribute-id='" + hbAttributeId + "'][product-variant-id='" + productVariantId + "']").checked;
+
+            if (shouldPreSelect) {
+                var inputFields = document.querySelectorAll("input[product-id='" + mainProductId + "'][trendyol-attribute-id='" + hbAttributeId + "']");
+
+                inputFields = Array.from(inputFields);
+                const index = inputFields.indexOf(element);
+                if (index > -1) {
+                    inputFields.splice(index, 1);
+                }
+
+                inputFields.forEach((field) => { field.value = element.value })
+            }
+        }
+    </script>
+
+    <script>
+        function categorySelectChanged(mainProductId, element) {
+            //aynı main producta ait diğer selectlistlerin çekilmesi.
+            var selectLists = document.querySelectorAll("select[product-id='" + mainProductId + "'][category-product-id='" + mainProductId + "']");
+            selectLists = Array.from(selectLists);
+            var productVariantId = element.getAttribute("product-variant-id");
+
+
+            //toggle aktifse aktif elemanları oku - diğer selectlistlerdede aynı elemanları seçili duruma getir
+            var shouldPreSelect = document.querySelector("input[data-toggle='toggle'][product-id='" + mainProductId + "'][category-product-id='" + mainProductId + "'][product-variant-id='" + productVariantId + "']").checked;
+
+            if (shouldPreSelect) {
+                let pairings = new Array();
+                var selectedItems = $(element).select2('data');
+
+
+                const index = selectLists.indexOf(element);
+                if (index > -1) {
+                    selectLists.splice(index, 1);
+                }
+
+                Array.from(selectedItems).forEach((el) => {
+                    let pair = {};
+                    pair.TrendyolCategoryName = el.element.text;
+                    pair.TrendyolCategoryId = el.element.value;
+                    pairings.push(pair);
+                });
+
+                let selectedVals = new Array();
+                pairings.forEach((pair) => { selectedVals.push(pair.TrendyolCategoryId) });
+
+                selectLists.forEach((selectList) => {
+                    $(selectList).val(selectedVals);
+                    $(selectList).trigger('change'); // Notify any JS components that the value changed
+                });
+            }
+        }
+
+
+        function toggleCategoryChange(mainProductId, variantId, element) {
+            var toggles = document.querySelectorAll("input[data-toggle='toggle'][product-id='" + mainProductId + "'][category-product-id='" + mainProductId + "']");
+            var selectLists = document.querySelectorAll("select[product-id='" + mainProductId + "'][category-product-id='" + mainProductId + "']");
+            var currentSelectList = document.querySelector("select[product-id='" + mainProductId + "'][category-product-id='" + mainProductId + "'][product-variant-id='" + variantId + "']");
+
+            selectLists = Array.from(selectLists);
+
+            const index = selectLists.indexOf(currentSelectList);
+            if (index > -1) {
+                selectLists.splice(index, 1);
+            }
+
+            if (element.checked) {
+                Array.from(toggles).forEach((element) => { element.disabled = true; })
+                Array.from(selectLists).forEach((selectList) => selectList.disabled = true);
+                element.disabled = false;
+
+                let pairings = new Array();
+                var selectedItems = $(currentSelectList).select2('data');
+
+
+                const index = selectLists.indexOf(currentSelectList);
+                if (index > -1) {
+                    selectLists.splice(index, 1);
+                }
+
+                Array.from(selectedItems).forEach((el) => {
+                    let pair = {};
+                    pair.TrendyolCategoryName = el.element.text;
+                    pair.TrendyolCategoryId = el.element.value;
+                    pairings.push(pair);
+                });
+
+                let selectedVals = new Array();
+                pairings.forEach((pair) => { selectedVals.push(pair.TrendyolCategoryId) });
+
+                selectLists.forEach((selectList) => {
+                    $(selectList).val(selectedVals);
+                    $(selectList).trigger('change'); // Notify any JS components that the value changed
+
+                });
+            }
+            else {
+                Array.from(toggles).forEach((element) => { element.disabled = false; });
+                Array.from(selectLists).forEach((selectList) => selectList.disabled = false);
+
+                selectLists.forEach((selectList) => {
+                    $(selectList).val(null);
+                    $(selectList).trigger('change'); // Notify any JS components that the value changed
+
+                });
+            }
+
+        }
+    </script>
+
+    <script>
+        function toggleChangeEvent(mainProductId, hbAttributeId, element) {
+            //ürün varyantlarına ve aynı attribute satırına ait olan diğer toggle buttonlarının çekilmesi.
+            var toggles = document.querySelectorAll("input[data-toggle='toggle'][product-id='" + mainProductId + "'][trendyol-attribute-id='" + hbAttributeId + "']");
+
+            var productVariantId = element.getAttribute("product-variant-id");
+            var selectLists = document.querySelectorAll("select[product-id='" + mainProductId + "'][trendyol-attribute-id='" + hbAttributeId + "']");
+            var currentSelectList = document.querySelector("select[product-id='" + mainProductId + "'][trendyol-attribute-id='" + hbAttributeId + "'][product-variant-id='" + productVariantId + "']");
+
+            //tip input field
+            if (!currentSelectList) {
+                var inputFields = document.querySelectorAll("input[product-id='" + mainProductId + "'][trendyol-attribute-id='" + hbAttributeId + "']");
+                var currentInputField = document.querySelector("input[product-id='" + mainProductId + "'][trendyol-attribute-id='" + hbAttributeId + "'][product-variant-id='" + productVariantId + "']");
+                if (element.checked) {
+                    Array.from(toggles).forEach((element) => { element.disabled = true; })
+                    inputFields = Array.from(inputFields);
+                    const index = inputFields.indexOf(currentInputField);
+                    if (index > -1) {
+                        inputFields.splice(index, 1);
+                    }
+                    Array.from(inputFields).forEach((element) => {
+                        element.disabled = true;
+                        element.value = currentInputField.value;
+                    })
+                    element.disabled = false;
+                }
+                else {
+                    Array.from(toggles).forEach((element) => { element.disabled = false; })
+                    Array.from(inputFields).forEach((element) => { element.disabled = false; })
+                }
+            }
+            //tip select list
+            else {
+                selectLists = Array.from(selectLists);
+
+                const index = selectLists.indexOf(currentSelectList);
+                if (index > -1) {
+                    selectLists.splice(index, 1);
+                }
+
+                if (element.checked) {
+                    Array.from(toggles).forEach((element) => { element.disabled = true; })
+                    Array.from(selectLists).forEach((selectList) => selectList.disabled = true);
+                    element.disabled = false;
+
+                    let pairings = new Array();
+                    var selectedItems = $(currentSelectList).select2('data');
+
+
+                    const index = selectLists.indexOf(currentSelectList);
+                    if (index > -1) {
+                        selectLists.splice(index, 1);
+                    }
+
+                    Array.from(selectedItems).forEach((el) => {
+                        let pair = {};
+                        pair.HBAttributeId = hbAttributeId;
+                        pair.HBAttributeValueName = el.element.text;
+                        pair.HBAttrributeValueId = el.element.value;
+                        pairings.push(pair);
+                    });
+
+                    let selectedVals = new Array();
+                    pairings.forEach((pair) => { selectedVals.push(pair.HBAttrributeValueId) });
+
+                    selectLists.forEach((selectList) => {
+                        $(selectList).val(selectedVals);
+                        $(selectList).trigger('change'); // Notify any JS components that the value changed
+
+                    });
+                }
+                else {
+                    Array.from(toggles).forEach((element) => { element.disabled = false; });
+                    Array.from(selectLists).forEach((selectList) => selectList.disabled = false);
+
+                    selectLists.forEach((selectList) => {
+                        $(selectList).val(null);
+                        $(selectList).trigger('change'); // Notify any JS components that the value changed
+
+                    });
+                }
+            }
+
+        }
+    </script>
+
+
+    <script>
+        function showHideClicked(id) {
+            let current = document.getElementById('showBtn' + id);
+            if (current.innerText === ' Göster') {
+                document.getElementById('showBtn' + id).innerText = ' Sakla';
+                current.className = 'fas fa-angle-double-right';
+            }
+            else {
+                document.getElementById('showBtn' + id).innerText = ' Göster'
+                current.className = 'fas fa-angle-double-down';
+            }
+        }
+
+        function initPriceAdjustModal(productVariantId) {
+            var url = $('#priceAdjustment' + productVariantId).data('url');
+            $.get(url, function (data) {
+                $('#priceModalContainer').html(data);
+                $('#priceModal').modal('show');
+            });
+        };
+
+
+
+        function saveTrendyolAttributeMapping() {
+            let pairRows = document.querySelectorAll("#attributePair");
+            let pairings = new Array();
+
+            pairRows.forEach((element) => {
+
+                let currentSelect = element.querySelector('select');
+                if (currentSelect) {
+                    var selectedItems = $(currentSelect).select2('data');
+                    if (selectedItems.length) {
+                        if (selectedItems[0].text) {
+                            let pair = {};
+                            pair.ProductId = currentSelect.getAttribute('product-id');
+                            pair.ProductVariantId = currentSelect.getAttribute('product-variant-id');
+                            pair.AttributeName = currentSelect.getAttribute('trendyol-attribute-name');
+                            pair.AttributeId = currentSelect.getAttribute('trendyol-attribute-id');
+                            pair.AttributeValueName = currentSelect.selectedOptions[0].text;
+                            pair.AttributeValueId = currentSelect.value;
+                            pair.ProductBarcode = currentSelect.getAttribute('product-barcode');
+                            pair.PairGuid = currentSelect.getAttribute('pair-guid');
+                            pairings.push(pair);
+                        }
+                    }
+                }
+                else if (!!element.querySelector('input') && element.querySelector('input').type !== 'checkbox') {
+                    if (!!element.querySelector('input').value) {
+                        let input = element.querySelector('input');
+                        let pair = {};
+                        pair.ProductId = input.getAttribute('product-id');
+                        pair.ProductVariantId = input.getAttribute('product-variant-id');
+                        pair.AttributeName = input.getAttribute('trendyol-attribute-name');
+                        pair.AttributeId = input.getAttribute('trendyol-attribute-id');
+                        pair.ProductBarcode = input.getAttribute('product-barcode');
+                        pair.PairGuid = input.getAttribute('pair-guid');
+                        pair.CustomValue = input.value;
+                        pair.AttributeValueName = input.value;
+                        pairings.push(pair);
+                    }
+                }
+                //checkbox
+                else {
+                    let input = element.querySelector('input');
+                    if (input.checked) {
+                        let pair = {};
+                        pair.ProductId = input.getAttribute('product-id');
+                        pair.ProductVariantId = input.getAttribute('product-variant-id');
+                        pair.ProductBarcode = input.getAttribute('product-barcode');
+                        pair.PairGuid = input.getAttribute('pair-guid');
+                        pair.ForcePublish = input.checked;
+                        pairings.push(pair);
+                    }
+                }
+            });
+
+            $.ajax(
+                {
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+                    url: 'Savev2',
+                    data: JSON.stringify(pairings),
+                    success: function (data, textStatus, xhr) {
+                        if (xhr.status == 201) {
+                            toastr.success(data.resultHTML);
+                            data.variantRowGuid.forEach((row) => {
+                                document.querySelector("tr[match-id='" + row + "']").remove();
+                            });
+                        }
+                        else if (xhr.status == 207) {
+                            toastr.warning(data.resultHTML);
+                            data.variantRowGuid.forEach((row) => {
+                                document.querySelector("tr[match-id='" + row + "']").remove();
+                            });
+                        }
+
+                        else {
+                            toastr.error(data);
+                            data.variantRowGuid.forEach((row) => {
+                                document.querySelector("tr[match-id='" + row + "']").remove();
+                            });
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log(xhr);
+                        console.log(status);
+                        console.log(error);
+                        toastr.error(xhr.responseText);
+                    }
+                });
+        }
+    </script>
+}

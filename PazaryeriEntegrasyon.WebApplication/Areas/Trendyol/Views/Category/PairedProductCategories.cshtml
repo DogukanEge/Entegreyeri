@@ -1,0 +1,220 @@
+﻿@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+@model IPagedList<PazaryeriEntegrasyon.WebApplication.Models.ProductBasedCategoryMapping>
+
+
+<div class="card">
+    <div class="card-header ui-sortable-handle" style="cursor: move;">
+        <h3 class="card-title">
+            Filtrele
+        </h3>
+        <div class="card-tools">
+            <button type="button" class="btn btn-sm" data-card-widget="collapse" data-toggle="tooltip" title="Collapse">
+                <i class="fas fa-minus"></i>
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <form asp-controller="Category" asp-area="Trendyol" asp-action="PairedProductCategories" method="get">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group form-inline">
+                        <div class="col-md-2">
+                            <label for="exampleInputEmail1" class="float-left">Kategori</label>
+                        </div>
+                        <div class="col-md-10">
+                            @await Component.InvokeAsync("CategorySelectList", new { preSelectedValue = ViewBag.FilterCategory })
+                        </div>
+                    </div>
+
+                    <div class="form-group form-inline">
+                        <div class="col-md-2">
+                            <label for="exampleInputEmail1" class="float-left">Ürün Kodu</label>
+                        </div>
+                        <div class="col-md-10">
+                            <input class="form-control" name="sku" placeholder="Ürün Kodu" value="@ViewBag.FilterSKU" style="width:90%">
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="checkbox">
+                            <label for="outOfStockCheck">
+                                Stokta Olmayanları Gizle
+                                @if (ViewBag.HideOutOfStock == "on")
+                                {
+                                    <input id="outOfStockCheck" type="checkbox" data-val="true" name="hideOutOfStock" checked />
+                                }
+                                else
+                                {
+                                    <input id="outOfStockCheck" type="checkbox" name="hideOutOfStock" data-val="true" />
+
+                                }
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group form-inline">
+                        <div class="col-md-2">
+                            <label for="exampleInputEmail1">Marka</label>
+                        </div>
+                        <div class="col-md-10">
+                            @await Component.InvokeAsync("BrandSelectList", new { preSelectedValue = ViewBag.FilterBrand })
+                        </div>
+                    </div>
+
+                    <div class="form-group form-inline">
+                        <div class="col-md-2">
+                            <label for="exampleInputEmail1">Barkod</label>
+                        </div>
+                        <div class="col-md-10">
+                            <input class="form-control" name="barcode" placeholder="Barkod" value="@ViewBag.FilterBarcode" style="width:90%">
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="col-md-12 text-center">
+                    <button type="submit" formmethod="post" id="singlebutton" name="singlebutton" class="btn btn-primary"> <i class="fas fa-search"></i> Arama</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Trendyol Ürün Bazlı Kategori</h3>
+        <div class="float-right">
+        </div>
+
+    </div>
+    <!-- /.card-header -->
+    <div class="card-body">
+        <div id="tableWrapper" class="dataTables_wrapper dt-bootstrap4">
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                </div>
+                <div class="col-sm-12 col-md-6">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <table class="table table-bordered table-hover" role="grid">
+                        <thead>
+                            <tr role="row">
+                                <th width="13%">SKU</th>
+                                <th>İsim</th>
+                                <th>Orjinal Kategori</th>
+                                <th>Trendyol Kategori</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                            <tr category-mapping-id="@item.Id">
+                                <td>@item.Product.SKU</td>
+                                <td>@item.Product.Name</td>
+                                <td>@item.Product.Category.Name</td>
+                                <td>
+                                    @item.MarketplaceCategoryName
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        <button data-toggle="modal" data-target="#confirm-modal" onclick="holdMappingId(@item.Id)" class="btn btn-danger"><i class="fas fa-trash-alt"></i></button>
+                                    </div>
+                                </td>
+
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        @Html.PagedListPager((IPagedList)Model, page => Url.Action("PairedProductCategories", "Category", new
+        {
+            pageNumber = page,
+            hideOutOfStock = ViewBag.HideOutOfStock,
+            brandSelect = ViewBag.FilterBrand,
+            categorySelect = ViewBag.FilterCategory,
+            barcode = ViewBag.FilterBarcode,
+            sku = ViewBag.FilterSKU
+        }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+    </div>
+</div>
+
+
+<input  type="hidden" id="mapping-id-keep"/>
+<div class="modal fade" id="confirm-modal" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Uyarı</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Ürün bazlı kategoriyi kaldırmak ürüne ait mevcut eşleştirmelerin silinmesine neden olacaktır. </p>
+                <p>Onaylıyor musunuz? </p>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Kapat</button>
+                <button type="button" class="btn btn-primary" onclick="removeCategoryMapping()">Kaydet</button>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+
+@section Scripts{ 
+<script>
+    function holdMappingId(id) {
+        document.getElementById('mapping-id-keep').value = id;
+    }
+
+
+    function hideModal() {
+        $("#confirm-modal").modal('hide');
+
+    }
+
+    function removeCategoryMapping() {
+        let mappingId = document.getElementById('mapping-id-keep').value;
+        $.ajax(
+            {
+                type: 'GET',
+                url: '/Marketplace/RemoveCategoryMapping?mappingId=' + mappingId,
+                success: function (data, textStatus, xhr) {
+                    if (xhr.status == 200) {
+                        toastr.success(data);
+                        document.querySelector("tr[category-mapping-id=\"" + mappingId + "\"]").remove();
+                    }
+                    else {
+                        toastr.error(data);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.log(xhr);
+                    console.log(status);
+                    console.log(error);
+                }
+            });
+
+        hideModal();
+    }
+</script>
+}

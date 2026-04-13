@@ -1,0 +1,125 @@
+@page
+@model MarketplaceFusion.Web.Pages.Seo.WorkbenchModel
+@using MarketplaceFusion.Domain.Enums
+@{
+    ViewData["Title"] = "SEO Workbench";
+    var marketplaces = Enum.GetValues<Marketplace>()
+        .Where(x => x != Marketplace.Unknown)
+        .OrderBy(x => (int)x)
+        .ToList();
+
+    var groupedDrafts = Model.Drafts
+        .GroupBy(x => new { x.TargetMarketplace, x.SourceLabel, SourceMarketplace = x.SourceMarketplace ?? "-" })
+        .OrderBy(x => x.Key.TargetMarketplace.ToString())
+        .ThenBy(x => x.Key.SourceLabel)
+        .ThenBy(x => x.Key.SourceMarketplace)
+        .ToList();
+}
+
+<h1>SEO Workbench</h1>
+<p>Aktif workspace: <strong>@Model.ActiveWorkspaceName</strong>. Kaynak havuzdan taslak uret, skorla ve durum yonet.</p>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="notice">@Model.Message</div>
+}
+
+<section class="panel">
+    <h3>SEO Taslak Uret</h3>
+    <form method="post" asp-page-handler="Generate" class="stack-form">
+        <label>Kaynak Tipi</label>
+        <select asp-for="SourceKind">
+            <option value="MarketplacePool">Pazaryeri Urun Havuzu</option>
+            <option value="CanonicalPool">ERP/Kanonik Urun Havuzu</option>
+        </select>
+
+        <label>Kaynak Pazaryeri (MarketplacePool icin)</label>
+        <select asp-for="SourceMarketplaceName">
+            @foreach (var marketplace in marketplaces)
+            {
+                <option value="@marketplace">@marketplace</option>
+            }
+        </select>
+
+        <label>Hedef Pazaryeri</label>
+        <select asp-for="TargetMarketplaceName">
+            @foreach (var marketplace in marketplaces)
+            {
+                <option value="@marketplace">@marketplace</option>
+            }
+        </select>
+
+        <button class="btn-primary" type="submit">Taslaklari Uret / Yenile</button>
+    </form>
+
+    <div class="actions-row">
+        <a class="btn-ghost" asp-page="/Seo/Workbench">Tum Hedefler</a>
+        @foreach (var marketplace in marketplaces)
+        {
+            <a class="btn-ghost" asp-page="/Seo/Workbench" asp-route-target="@marketplace">@marketplace</a>
+        }
+    </div>
+</section>
+
+@if (!groupedDrafts.Any())
+{
+    <section class="panel">
+        <p>Henuz SEO taslagi yok. Ustteki formdan ilk taslak setini uret.</p>
+    </section>
+}
+else
+{
+    @foreach (var group in groupedDrafts)
+    {
+        <section class="panel seo-group">
+            <h3>@group.Key.TargetMarketplace | @group.Key.SourceLabel | Kaynak: @group.Key.SourceMarketplace</h3>
+            <p class="soft-text">Toplam @group.Count() taslak. Ready: @group.Count(x => x.Status == "Ready") | Review: @group.Count(x => x.Status == "NeedsReview")</p>
+
+            @foreach (var draft in group.OrderByDescending(x => x.SeoScore))
+            {
+                var statusClass = draft.Status == "Ready" || draft.Status == "Approved" ? "ok" : "warn";
+
+                <article class="seo-card">
+                    <header class="seo-card-header">
+                        <div>
+                            <h4>@draft.GeneratedTitle</h4>
+                            <p class="soft-text">Skor: <strong>@draft.SeoScore</strong> | Kaynak urun: @draft.SourceProductId | Varyant: @(draft.SourceVariantId ?? "-")</p>
+                        </div>
+                        <span class="status-chip @statusClass">@draft.Status</span>
+                    </header>
+
+                    <p class="seo-description">@draft.GeneratedDescription</p>
+
+                    @if (draft.Issues.Any())
+                    {
+                        <div class="seo-issues">
+                            @foreach (var issue in draft.Issues)
+                            {
+                                <span class="seo-issue @issue.Severity.ToLowerInvariant()">@issue.Code: @issue.Message</span>
+                            }
+                        </div>
+                    }
+
+                    <form method="post" asp-page-handler="SetStatus" class="inline-form">
+                        <input type="hidden" name="target" value="@Model.SelectedTargetName" />
+                        <input type="hidden" name="DraftId" value="@draft.Id" />
+                        <select name="DraftStatus">
+                            @foreach (var status in new[] { "Draft", "NeedsReview", "Ready", "Approved" })
+                            {
+                                if (string.Equals(draft.Status, status, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <option value="@status" selected>@status</option>
+                                }
+                                else
+                                {
+                                    <option value="@status">@status</option>
+                                }
+                            }
+                        </select>
+                        <button class="btn-ghost" type="submit">Durum Guncelle</button>
+                    </form>
+                </article>
+            }
+        </section>
+    }
+}

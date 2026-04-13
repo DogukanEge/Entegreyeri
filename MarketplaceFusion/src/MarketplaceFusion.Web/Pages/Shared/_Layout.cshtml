@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MarketplaceFusion</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+@if (User.Identity?.IsAuthenticated ?? false)
+{
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <strong>MarketplaceFusion</strong>
+                <small>@(User.FindFirst("display_name")?.Value ?? User.Identity?.Name)</small>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-group">
+                    <span class="sidebar-title">Genel</span>
+                    <a asp-page="/Index">Dashboard</a>
+                    <a asp-page="/Workspace/Users">Workspace</a>
+                </div>
+
+                <div class="sidebar-group">
+                    <span class="sidebar-title">API Baglantilari</span>
+                    <a asp-page="/Connections/Index">Tum API Baglantilari</a>
+                </div>
+
+                <div class="sidebar-group">
+                    <span class="sidebar-title">Trendyol</span>
+                    <a asp-page="/Trendyol/Index">Trendyol Merkezi</a>
+                    <a asp-page="/Connections/Trendyol">Trendyol API ve Endpoint</a>
+                    <a asp-page="/ApiProducts/Trendyol">Trendyol Islem Merkezi</a>
+                    <a asp-page="/Pools/Trendyol">Trendyol Urun Havuzu</a>
+                </div>
+
+                <div class="sidebar-group">
+                    <span class="sidebar-title">ERP ve Muhasebe</span>
+                    <a asp-page="/Erp/Connections">Tum ERP Baglantilari</a>
+                    <a asp-page="/Erp/Sync">ERP Senkron Operasyonlari</a>
+                </div>
+
+                <div class="sidebar-group">
+                    <span class="sidebar-title">Pazaryeri Islem</span>
+                    <a asp-page="/ApiProducts/Trendyol">Trendyol Islem Merkezi</a>
+                    <a asp-page="/ApiProducts/Hepsiburada">Hepsiburada Islem Merkezi</a>
+                </div>
+
+                <div class="sidebar-group">
+                    <span class="sidebar-title">Urun Havuzlari</span>
+                    <a asp-page="/Pools/Trendyol">Trendyol Havuzu</a>
+                    <a asp-page="/Pools/Hepsiburada">Hepsiburada Havuzu</a>
+                    <a asp-page="/Catalog/Pool">Birlesik Havuz</a>
+                </div>
+
+                <div class="sidebar-group">
+                    <span class="sidebar-title">Optimizasyon</span>
+                    <a asp-page="/Seo/Workbench">SEO Workbench</a>
+                    <a asp-page="/Seo/Insights">SEO Insights</a>
+                    <a asp-page="/Seo/TransferHub">SEO Transfer Hub</a>
+                </div>
+
+                <div class="sidebar-group">
+                    <span class="sidebar-title">Entegrasyon</span>
+                    <a asp-page="/Operations/Sync">Sync Operations</a>
+                    <a asp-page="/Matching/Review">Matching Queue</a>
+                </div>
+            </nav>
+            <form method="post" asp-page="/Auth/Login" asp-page-handler="Logout" class="logout-form">
+                <button class="btn-ghost" type="submit">Cikis Yap</button>
+            </form>
+        </aside>
+
+        <div class="content-shell">
+            <header class="content-topbar">
+                <div class="content-title">@ViewData["Title"]</div>
+                <div class="content-meta">
+                    <span class="meta-chip">Panel</span>
+                    <span class="meta-chip">@DateTime.Now.ToString("yyyy-MM-dd HH:mm")</span>
+                </div>
+            </header>
+            <main class="container">
+                @RenderBody()
+            </main>
+            <footer class="footer">Pazaryeri merkezli, kullanici bazli ve varyant yonetimine acik modern kurgu</footer>
+        </div>
+    </div>
+}
+else
+{
+    <main class="guest-container">
+        @RenderBody()
+    </main>
+}
+</body>
+</html>

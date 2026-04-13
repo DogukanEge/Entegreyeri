@@ -1,0 +1,315 @@
+﻿@using PazaryeriEntegrasyon.WebApplication.Util;
+@using PazaryeriEntegrasyon.WebApplication.Data.Constants;
+
+@model PazaryeriEntegrasyon.WebApplication.ViewModels.ProductVariantDetailsVM
+
+<div class="card collapsed-card card-dark card-outline">
+    <div class="card-header ui-sortable-handle" style="cursor: move;">
+        <h3 class="card-title">
+            <i class="fas fa-info mr-1"></i>
+            @{
+                string name = Model.ProductVariant.Barcode;
+
+                if (!string.IsNullOrWhiteSpace(Model.ProductVariant.XTanim))
+                {
+                    name = name + " || " + Model.ProductVariant.XTanim;
+                }
+
+                if (!string.IsNullOrWhiteSpace(Model.ProductVariant.YTanim))
+                {
+                    name = name + " || " + Model.ProductVariant.YTanim;
+                }
+            }
+                 @name
+        </h3>
+        <div class="card-tools">
+            <button type="button" class="btn btn-sm" data-card-widget="collapse" data-toggle="tooltip" title="Collapse" collapsed>
+                <i class="fas fa-minus"></i>
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="card card-primary card-outline">
+            <div class="card-header ui-sortable-handle" style="cursor: move;">
+                <h3 class="card-title">
+                    <i class="fab fa-creative-commons-by mr-1"></i>
+                    Ürün Özellikleri
+                </h3>
+                <div class="card-tools">
+                    <button type="button" class="btn btn-sm" data-card-widget="collapse" data-toggle="tooltip" title="Collapse" collapsed>
+                        <i class="fas fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+
+                @if (Model.ProductVariant.ProductType == (int)PazaryeriEntegrasyon.WebApplication.Data.Constants.ProductType.Derived)
+                {
+                    <div class="form-group">
+                        <label>Üretilen İsim</label>
+                        <input class="form-control" asp-for="ProductVariant.GeneratedName" disabled />
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.ProductVariant.XTanim))
+                {
+                    <div class="form-group">
+                        <label asp-for="ProductVariant.XKod">Kod1(X)</label>
+                        <input class="form-control" asp-for="ProductVariant.XTanim" disabled />
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.ProductVariant.YTanim))
+                {
+
+                    <div class="form-group">
+                        <label asp-for="ProductVariant.YKod">Kod2(Y)</label>
+                        <input class="form-control" asp-for="ProductVariant.YTanim" disabled />
+                    </div>
+                }
+
+                <div class="form-group">
+                    <label asp-for="ProductVariant.StockQuantity">Stok</label>
+                    <input class="form-control" asp-for="ProductVariant.StockQuantity" disabled />
+                </div>
+
+                @if (Model.ProductVariant.ProductType == (int)PazaryeriEntegrasyon.WebApplication.Data.Constants.ProductType.Derived)
+                {
+                    <div class="form-group">
+                        <label>Baz Alınan Ürün</label>
+                        @{
+                            string derivedFromValue = Model.ProductVariant.DerivedFromVariant.Barcode;
+
+                            if (!string.IsNullOrEmpty(Model.ProductVariant.DerivedFromVariant.XTanim))
+                            {
+                                derivedFromValue += " || " + Model.ProductVariant.DerivedFromVariant.XKod;
+                            }
+                            if (!string.IsNullOrEmpty(Model.ProductVariant.DerivedFromVariant.YKod))
+                            {
+                                derivedFromValue += " || " + Model.ProductVariant.DerivedFromVariant.YTanim;
+                            }
+                        }
+                        <input class="form-control" value="@derivedFromValue" disabled />
+                    </div>
+                }
+
+                @if (Model.ProductVariant.ProductType == (int)PazaryeriEntegrasyon.WebApplication.Data.Constants.ProductType.Derived)
+                {
+                    <div class="form-group">
+                        <label asp-for="ProductVariant.StockQuantity">Parça Sayısı</label>
+                        <input class="form-control" asp-for="ProductVariant.GeneratedPieceCount" disabled />
+                    </div>
+                }
+
+                @if (Model.ProductVariant.Price2 != default(double) || Model.ProductVariant.Price2 == null)
+                {
+                    <div class="form-group">
+                        <label asp-for="ProductVariant.Price2">Satış Fiyatı</label>
+                        <input class="form-control" value="@Model.ProductVariant.Price2 @Model.ProductVariant.ParentProduct.CurrencyType" disabled />
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="ProductVariant.Price">Liste Fiyatı</label>
+                        <input class="form-control" value="@Model.ProductVariant.Price @Model.ProductVariant.ParentProduct.CurrencyType" disabled />
+                    </div>
+                }
+                else
+                {
+                    <div class="form-group">
+                        <label asp-for="ProductVariant.Price">Satış ve Liste Fiyatı</label>
+                        <input class="form-control" value="@Model.ProductVariant.Price @Model.ProductVariant.ParentProduct.CurrencyType" disabled />
+                    </div>
+                }
+            </div>
+
+        </div>
+
+
+        <div class="card card-success card-outline">
+            <div class="card-header ui-sortable-handle" style="cursor: move;">
+                <h3 class="card-title">
+                    <i class="fas fa-images mr-1"></i>
+                    Ürün Resimleri
+                </h3>
+                <div class="card-tools">
+                    <button type="button" class="btn btn-sm" data-card-widget="collapse" data-toggle="tooltip" title="Collapse" collapsed>
+                        <i class="fas fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th>Önizleme</th>
+                            <th>Link</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var picture in Model.ProductVariant.ProductPictures)
+                        {
+                            string rowGuid = new Random().Next(100000).ToString();
+                            <tr>
+                                <td>
+                                    <img src="@picture.URL" height="120" />
+                                </td>
+                                <td>
+                                    <input class="form-control" id="@rowGuid" data-id="@picture.Id" value="@picture.URL" disabled />
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-block">
+                                        <button class="btn btn-success mr-2 rounded gray" onclick="enablePictureUpdate(@rowGuid, this)">
+                                            <i class="fas fa-retweet"></i>
+                                            Düzenle
+                                        </button>
+                                        <button class="btn btn-danger ml-2 rounded" onclick="removePicture(@picture.Id, this)">
+                                            <i class="fas fa-trash"></i>
+                                            Kaldır
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @*Özellik eşleştirmeleri*@
+        <div class="card collapsed-card card-secondary card-outline">
+            <div class="card-header ui-sortable-handle" style="cursor: move;">
+                <h3 class="card-title">
+                    <i class="fas fa-shopping-cart mr-1"></i>
+                    Pazaryeri Eşleştirmeleri
+                </h3>
+                <div class="card-tools">
+                    <button type="button" class="btn btn-sm" data-card-widget="collapse" data-toggle="tooltip" title="Collapse">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <table class="table table-bordered table-hover" role="grid" style="width:100%">
+                    <thead>
+                        <tr role="row">
+                            <th>Pazaryeri</th>
+                            <th>Özellik</th>
+                            <th>Kayıtlı Değer</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var mapping in Model.ProductVariant.TrendyolAttributeMappings)
+                        {
+                            <tr class="attributePair" mapping-id="@mapping.Id">
+                                <td>Trendyol</td>
+                                <td>@mapping.AttributeName</td>
+                                <td>@mapping.AttributeValueName</td>
+                                <td>
+                                    <div class="btn-group">
+                                        <button type="submit" class="btn btn-danger" onclick="removeMapping(@mapping.Id)"><i class="fas fa-trash-alt"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+
+                        @foreach (var mapping in Model.ProductVariant.HepsiburadaAttributeMapings)
+                        {
+                            <tr class="attributePair" mapping-id="@mapping.Id">
+                                <td>Hepsiburada</td>
+                                <td>@mapping.HBAttributeName</td>
+                                <td>@mapping.HBAttributeValueName</td>
+                                <td>
+                                    <div class="btn-group">
+                                        <button type="submit" class="btn btn-danger" onclick="removeMapping(@mapping.Id)"><i class="fas fa-trash-alt"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+
+        @*<div class="card card-warning card-outline">
+            <div class="card-header ui-sortable-handle" style="cursor: move;">
+                <h3 class="card-title">
+                    <i class="fas fa-dollar-sign mr-1"></i>
+                    Fiyat Eşleştirmeleri
+                </h3>
+                <div class="card-tools">
+                    <button type="button" class="btn btn-primary btn-sm"
+                            id="priceAdjustment@(Model.ProductVariant.Id)" onclick="initPriceAdjustModal(@Model.ProductVariant.Id)"
+                            data-url="@Url.Action("PriceAdjustmentForAllMarketplaces", "Products", new { productVariantId = Model.ProductVariant.Id})">
+                        <i class="fas fa-plus"></i> Yeni
+                    </button>
+
+                    <button type="button" class="btn btn-sm" data-card-widget="collapse" data-toggle="tooltip" title="Collapse" collapsed>
+                        <i class="fas fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered table-hover" role="grid">
+                    <thead>
+                        <tr role="row">
+                            <th>SKU</th>
+                            <th>Barkod</th>
+                            <th>Ürün</th>
+                            <th>Pazaryeri</th>
+                            <th>Yüzdelik Artış</th>
+                            <th>Satış Fiyatı</th>
+                            <th>Liste Fiyatı</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.MarketplaceProductPrices)
+                        {
+                            <tr mapping-id="@item.Id">
+                                <td>@Model.ProductVariant.ParentProduct.SKU</td>
+                                <td>@Model.ProductVariant.Barcode</td>
+                                <td>@Model.ProductVariant.ParentProduct.Name</td>
+                                <td>@(EnumHelper<Marketplace>.GetDisplayValue(item.Marketplace))</td>
+                                @if (item.AdjustmentPercentage != null)
+                                {
+                                    <td>%@item.AdjustmentPercentage</td>
+                                }
+                                else
+                                {
+                                    <td>@item.AdjustmentPercentage</td>
+                                }
+                                <td>@item.SalePrice</td>
+                                <td>@item.ListPrice</td>
+                                <td>
+                                    <ul class="list-inline m-0">
+                                        <li class="list-inline-item">
+
+                                            <button class="btn btn-danger btn-sm rounded-0" type="button" data-toggle="tooltip" data-placement="top" title="Kaldır" onclick="removePriceAdjustment(@item.Id)">
+                                                <i class="fa fa-trash"></i>
+                                            </button>
+                                        </li>
+                                        <li class="list-inline-item">
+
+                                            <button class="btn btn-success btn-sm rounded-0" type="button" data-toggle="tooltip" data-placement="top" title="Düzenle"
+                                                    id="priceAdjustment@(Model.ProductVariant.Id)" onclick="initPriceAdjustModal(@Model.ProductVariant.Id)"
+                                                    data-url="@Url.Action("GetPriceAdjustmentForProduct", "Marketplace", new { productVariantId = Model.ProductVariant.Id, marketplace = item.Marketplace})"
+                                                    data-productId="@(Model.ProductVariant.Id)">
+                                                <i class="fa fa-edit"></i>
+                                            </button>
+                                        </li>
+                                    </ul>
+
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>*@
+
+    </div>
+</div>

@@ -1,0 +1,193 @@
+﻿@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+@model IPagedList<PazaryeriEntegrasyon.WebApplication.Models.Product>
+@{
+    ViewData["Title"] = "PairedAttributes";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Eşleştirilmiş Ürün Özellikleri</h3>
+        <div class="float-right">
+            <div class="input-group input-group-sm">
+                <form asp-controller="Attribute" asp-area="Trendyol" asp-action="Paired" method="post">
+                    <div class="input-group input-group-sm">
+                        <input type="text" class="form-control" placeholder="ara..." id="searchTxtBox" value="@ViewBag.Search" name="search" />
+                        <span class="input-group-append">
+                            <button type="submit" class="btn btn-info btn-flat">Ara</button>
+                        </span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- /.card-header -->
+    <div class="card-body">
+        <div id="tableWrapper" class="dataTables_wrapper dt-bootstrap4">
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                </div>
+                <div class="col-sm-12 col-md-6">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <table class="table table-bordered table-hover" role="grid">
+                        <thead>
+                            <tr role="row">
+                                <th></th>
+                                <th>SKU</th>
+                                <th>İsim</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <span data-toggle="collapse" data-target="#collapse@(product.Id)" class="btn btn-info btn-flat accordion-toggle" onclick="showHideClicked(@product.Id)">
+                                            <i class="fas fa-angle-double-down" id="showBtn@(product.Id)"> Göster</i>
+                                        </span>
+                                    </td>
+                                    <td>@product.SKU</td>
+                                    <td>@product.Name</td>
+                                </tr>
+
+                                <tr>
+                                    <td colspan="3" class="hiddenRow">
+                                        <div class="accordian-body collapse" id="collapse@(product.Id)">
+                                            @if (product.ProductVariants != null)
+                                            {
+                                                <table class="table table-bordered table-hover" role="grid" style="width:100%">
+                                                    <thead>
+                                                        <tr role="row">
+                                                            <th>Barkod</th>
+                                                            <th>Renk Kod</th>
+                                                            <th>Renk Tanım</th>
+                                                            <th>Beden Kod</th>
+                                                            <th>Beden Tanım</th>
+                                                    </thead>
+                                                    <tbody>
+                                                        @* LINQ Filtreleme olmadığı için filtreleme burda ileride fixle. *@
+                                                        @foreach (var variant in product.ProductVariants.Where(o => o.TrendyolAttributeMappings.Count > 0))
+                                                        {
+                                                            <tr>
+                                                                <td>@variant.Barcode</td>
+                                                                <td>@variant.XKod</td>
+                                                                <td>@variant.XTanim</td>
+                                                                <td>@variant.YKod</td>
+                                                                <td>@variant.YTanim</td>
+                                                            </tr>
+
+                                                            <tr>
+                                                                <td colspan="5">
+                                                                    @if (variant.TrendyolAttributeMappings.Count != 0)
+                                                                    {
+                                                                        <table class="table table-bordered table-hover" role="grid" style="width:100%">
+                                                                            <thead>
+                                                                                <tr role="row">
+                                                                                    <th>Özellik</th>
+                                                                                    <th>Kayıtlı Değer</th>
+                                                                                    <th>İşlemler</th>
+                                                                            </thead>
+                                                                            <tbody>
+                                                                                @foreach (var mapping in variant.TrendyolAttributeMappings)
+                                                                                {
+                                                                                    @if (mapping.ForcePublish ?? false)
+                                                                                    {
+                                                                                        <tr id="attributePair" mapping-id="@mapping.Id">
+                                                                                            <td>Yayına Zorla</td>
+                                                                                            <td>
+                                                                                                <i class="fas fa-check" style="color:green;"></i>
+                                                                                            </td>
+                                                                                            <td>
+                                                                                                <div class="btn-group">
+                                                                                                    <button onclick="removeMapping(@mapping.Id)" class="btn btn-danger"><i class="fas fa-trash-alt"></i></button>
+                                                                                                </div>
+                                                                                            </td>
+                                                                                        </tr>
+                                                                                    }
+                                                                                    else
+                                                                                    {
+                                                                                        <tr id="attributePair" mapping-id="@mapping.Id">
+                                                                                            <td>@mapping.AttributeName</td>
+                                                                                            <td>@mapping.AttributeValueName</td>
+                                                                                            <td>
+                                                                                                <div class="btn-group">
+                                                                                                    <button onclick="removeMapping(@mapping.Id)" class="btn btn-danger"><i class="fas fa-trash-alt"></i></button>
+                                                                                                </div>
+                                                                                            </td>
+                                                                                        </tr>
+                                                                                    }
+                                                                                }
+                                                                            </tbody>
+                                                                        </table>
+                                                                    }
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        @Html.PagedListPager((IPagedList)Model, page => Url.Action("Paired", "Attribute", new { pageNumber = page }),
+
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+    </div>
+    <!-- /.card-body -->
+</div>
+
+
+@section Scripts{
+
+    <script>
+    function showHideClicked(id){
+        let current = document.getElementById('showBtn' + id);
+        if(current.innerText === ' Göster'){
+            document.getElementById('showBtn' + id).innerText = ' Sakla';
+            current.className = 'fas fa-angle-double-right';
+        }
+        else{
+            document.getElementById('showBtn' + id).innerText = ' Göster'
+            current.className = 'fas fa-angle-double-down';
+        }
+    }
+
+    function removeMapping(mappingId) {
+        $.ajax(
+            {
+                type: 'GET',
+                url: 'Remove?mappingId=' + mappingId,
+                success: function (data, textStatus, xhr) {
+                    if (xhr.status == 200) {
+                        toastr.success(data);
+                        document.querySelector("tr[mapping-id=\"" + mappingId + "\"]").remove();
+                    }
+                    else {
+                        toastr.error("Eşleştirme bulunamadı");
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.log(xhr);
+                    console.log(status);
+                    console.log(error);
+                }
+            });
+        }
+    </script>
+}

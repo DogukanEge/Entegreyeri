@@ -1,0 +1,97 @@
+@page
+@model MarketplaceFusion.Web.Pages.ApiProducts.TrendyolModel
+@{
+    ViewData["Title"] = "Trendyol Islem Merkezi";
+    var categoryGroups = Model.Products
+        .GroupBy(x => string.IsNullOrWhiteSpace(x.CategoryName) ? "Diger" : x.CategoryName!)
+        .OrderBy(x => x.Key)
+        .ToList();
+}
+
+<h1>Trendyol Islem Merkezi</h1>
+<p>Aktif workspace: <strong>@Model.ActiveWorkspaceName</strong> | Baglanti: <strong>@(Model.IsConnected ? "Hazir" : "Eksik")</strong></p>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="notice">@Model.Message</div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="notice">Baglanti basarili olmadan Trendyol urunleri cekilemez. Once API Baglantilari ekraninda Trendyol kartini doldur.</div>
+}
+
+<div class="actions-row">
+    <form method="post" asp-page-handler="Pull">
+        <button class="btn-primary" type="submit" disabled="@(!Model.IsConnected)">Trendyol Urunlerini Cek</button>
+    </form>
+    <a class="btn-ghost" asp-page="/Pools/Trendyol">Trendyol Urun Havuzu</a>
+    <a class="btn-ghost" asp-page="/Connections/Index" asp-route-selected="Trendyol">Baglanti Ayarlarina Git</a>
+</div>
+
+@if (!categoryGroups.Any())
+{
+    <section class="panel">
+        <p>Henuz urun yok. Once "Trendyol Urunlerini Cek" aksiyonunu calistir.</p>
+    </section>
+}
+else
+{
+    @foreach (var category in categoryGroups)
+    {
+        <section class="panel">
+            <h3>Kategori: @category.Key (@category.Count() urun)</h3>
+
+            @foreach (var product in category.OrderBy(x => x.Title))
+            {
+                <article class="pool-row">
+                    <header>
+                        <h4>@product.Title</h4>
+                        <p>@product.Brand | @product.ModelCode | Dis Id: @product.ExternalProductId</p>
+                    </header>
+
+                    <table class="alias-table">
+                        <thead>
+                            <tr>
+                                <th>Variant</th>
+                                <th>External</th>
+                                <th>Sku</th>
+                                <th>Renk</th>
+                                <th>Beden</th>
+                                <th>Barkod</th>
+                                <th>Stok</th>
+                                <th>Fiyat</th>
+                                <th>Guncelle</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var variant in product.Variants.OrderBy(x => x.VariantId))
+                            {
+                                <tr>
+                                    <td>@variant.VariantId</td>
+                                    <td>@variant.ExternalProductId</td>
+                                    <td>@variant.SellerSku</td>
+                                    <td>@variant.Color</td>
+                                    <td>@variant.Size</td>
+                                    <td>@variant.Barcode</td>
+                                    <td>@variant.Stock</td>
+                                    <td>@variant.Price</td>
+                                    <td>
+                                        <form method="post" asp-page-handler="UpdateVariant" class="variant-form">
+                                            <input type="hidden" name="ExternalProductId" value="@product.ExternalProductId" />
+                                            <input type="hidden" name="VariantId" value="@variant.VariantId" />
+                                            <input name="Barcode" value="@variant.Barcode" placeholder="Barkod" />
+                                            <input type="number" name="Stock" value="@variant.Stock" />
+                                            <input type="number" name="Price" step="0.01" value="@variant.Price" />
+                                            <button class="btn-ghost" type="submit">Kaydet</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </article>
+            }
+        </section>
+    }
+}

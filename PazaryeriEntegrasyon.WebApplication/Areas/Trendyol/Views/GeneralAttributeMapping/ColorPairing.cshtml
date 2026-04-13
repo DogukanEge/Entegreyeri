@@ -1,0 +1,127 @@
+﻿@using TrendyolClient.Model;
+@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+
+@model PazaryeriEntegrasyon.WebApplication.Areas.Trendyol.ViewModels.GeneralAttributeMappingVM
+
+
+<div class="card card-default">
+    <div class="card-header">
+        Genel Renk Eşleştirme
+    </div>
+    <div class="card-body">
+        @foreach (var category in Model.ProductXCodeDTOs)
+        {
+            Guid guid = Guid.NewGuid();
+
+            <div class="row" id="attributePair" row-id="@guid">
+                <div class="col-md-6">
+                    <label class="form-control">
+                        @category.XKod || @category.XTanim
+                    </label>
+                </div>
+
+                @if ((bool)Model.CategoryAttributeDTO.AllowCustom)
+                {
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" pair-guid="@guid" attribute-name="@Model.CategoryAttributeDTO.Attribute.Name"
+                               attribute-id="@Model.CategoryAttributeDTO.Attribute.Id"xkod="@category.XKod" xtanim="@category.XTanim">
+                    </div>
+
+                }
+                else
+                {
+                    <div class="col-md-6">
+                        <select class="form-control">
+                            <option>Kategori Seçiniz</option>
+                            @foreach (var item in Model.CategoryAttributeDTO.AttributeValues)
+                            {
+                                <option value="@item.Id">@item.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                }
+            </div>
+        }
+        @Html.PagedListPager((IPagedList)Model.ProductXCodeDTOs, page => Url.Action("ColorPairing", "GeneralAttributeMapping", new { categoryId = ViewBag.CategoryId, pageNumber = page }),
+            new X.PagedList.Mvc.Core.Common.PagedListRenderOptions
+            {
+                DisplayItemSliceAndTotal = true,
+                ContainerDivClasses = new[] { "navigation" },
+                LiElementClasses = new[] { "page-item" },
+                PageClasses = new[] { "page-link" },
+            })
+
+
+
+        <button value="Kaydet" class="btn btn-block btn-primary" onclick="saveGeneralAttributeMapping()">Kaydet </button>
+    </div>
+</div>
+
+@section Scripts{ 
+
+<script>
+    function saveGeneralAttributeMapping() {
+        let pairRows = document.querySelectorAll("#attributePair");
+        let pairings = new Array();
+        var urlParams = new URLSearchParams(window.location.search);
+
+        pairRows.forEach((element) => {
+            let input = element.querySelector('input');
+            let pair = {};
+            if (input.value.length > 0) {
+                pair.CategoryId = urlParams.get('categoryId');
+                pair.AttributeValueName = input.text;
+                pair.AttributeCustomValue = input.value;
+                pair.RowGuid = input.getAttribute('pair-guid');
+                pair.AttributeName = input.getAttribute("attribute-name");
+                pair.AttributeId = input.getAttribute("attribute-id");
+                pair.XKod = input.getAttribute("xkod");
+                pair.YKod = input.getAttribute("ykod");
+                pair.XTanim = input.getAttribute("xtanim");
+                pair.YTanim = input.getAttribute("ytanim");
+                pairings.push(pair);
+            }
+        });
+
+        console.log(pairings);
+
+        $.ajax(
+            {
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                url: 'SavePairing',
+                data: JSON.stringify(pairings),
+                success: function (data, textStatus, xhr) {
+                    if (xhr.status == 201) {
+                        toastr.success(data.resultHTML);
+                        data.variantRowGuid.forEach((row) => {
+                            document.querySelector("div[row-id='" + row + "']").remove();
+                        });
+                    }
+                    else if (xhr.status == 207) {
+                        toastr.warning(data.resultHTML);
+                        data.variantRowGuid.forEach((row) => {
+                            document.querySelector("div[row-id='" + row + "']").remove();
+                        });
+                    }
+
+                    else {
+                        toastr.error(data);
+                        data.variantRowGuid.forEach((row) => {
+                            document.querySelector("div[row-id='" + row + "']").remove();
+                        });
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.log(xhr);
+                    console.log(status);
+                    console.log(error);
+                    toastr.error(xhr.responseText);
+                }
+            });
+    }
+</script>
+}

@@ -1,0 +1,211 @@
+@page
+@model MarketplaceFusion.Web.Pages.Seo.InsightsModel
+@using MarketplaceFusion.Domain.Enums
+@{
+    ViewData["Title"] = "SEO Insights";
+    var marketplaces = Enum.GetValues<Marketplace>()
+        .Where(x => x != Marketplace.Unknown)
+        .OrderBy(x => (int)x)
+        .ToList();
+}
+
+<h1>SEO Insights ve Performans</h1>
+<p>Aktif workspace: <strong>@Model.Snapshot.ActiveWorkspaceName</strong>. Son <strong>@Model.TrackingDays</strong> gun verisi ile SEO ve pazaryeri performansi izlenir.</p>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="notice">@Model.Message</div>
+}
+
+<section class="stats-grid">
+    <article class="stat-card">
+        <h3>Toplam SEO Taslagi</h3>
+        <strong>@Model.Snapshot.TotalDraftCount</strong>
+        <small>Ready: @Model.Snapshot.ReadyDraftCount</small>
+    </article>
+    <article class="stat-card">
+        <h3>Ready Orani</h3>
+        <strong>%@Model.Snapshot.ReadyRatePercent</strong>
+        <small>Yayin oncesi kalite hizi</small>
+    </article>
+    <article class="stat-card">
+        <h3>Ortalama SEO Skoru</h3>
+        <strong>@Model.Snapshot.AverageSeoScore</strong>
+    </article>
+    <article class="stat-card">
+        <h3>Rank Gozlemi</h3>
+        <strong>@Model.Snapshot.TotalObservationCount</strong>
+        <small>Son @Model.TrackingDays gun</small>
+    </article>
+</section>
+
+<section class="panel">
+    <h3>Otomatik Aksiyon Plani</h3>
+    @if (!Model.Snapshot.Recommendations.Any())
+    {
+        <p>Yeterli veri yok. Once rank/KPI gozlemi ekleyin.</p>
+    }
+    else
+    {
+        <div class="recommendation-grid">
+            @foreach (var recommendation in Model.Snapshot.Recommendations)
+            {
+                <article class="recommendation-card">
+                    <span class="priority-chip @recommendation.Priority.ToLowerInvariant()">@recommendation.Priority</span>
+                    <h4>@recommendation.Title</h4>
+                    <p>@recommendation.Detail</p>
+                    <small>@recommendation.SuggestedAction</small>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+<section class="panel">
+    <div class="actions-row">
+        <a class="btn-ghost" asp-page="/Seo/Insights" asp-route-days="7">7 Gun</a>
+        <a class="btn-ghost" asp-page="/Seo/Insights" asp-route-days="30">30 Gun</a>
+        <a class="btn-ghost" asp-page="/Seo/Insights" asp-route-days="90">90 Gun</a>
+        <a class="btn-ghost" asp-page="/Seo/Workbench">SEO Workbench</a>
+    </div>
+    <h3>Pazaryeri Bazli KPI</h3>
+    @if (!Model.Snapshot.Marketplaces.Any())
+    {
+        <p>Henuz pazaryeri KPI verisi yok.</p>
+    }
+    else
+    {
+        <table class="alias-table">
+            <thead>
+                <tr>
+                    <th>Pazaryeri</th>
+                    <th>Taslak</th>
+                    <th>Ready %</th>
+                    <th>Ort. Skor</th>
+                    <th>Ort. Sira</th>
+                    <th>CTR %</th>
+                    <th>Donusum %</th>
+                    <th>ROAS</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var market in Model.Snapshot.Marketplaces)
+                {
+                    <tr>
+                        <td>@market.Marketplace</td>
+                        <td>@market.DraftCount</td>
+                        <td>@market.ReadyRatePercent</td>
+                        <td>@market.AverageSeoScore</td>
+                        <td>@market.AverageRank</td>
+                        <td>@market.CtrPercent</td>
+                        <td>@market.ConversionPercent</td>
+                        <td>@market.Roas</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+<section class="panel">
+    <h3>Top Issue Kodlari</h3>
+    @if (!Model.Snapshot.TopIssues.Any())
+    {
+        <p>Issue verisi yok.</p>
+    }
+    else
+    {
+        <div class="seo-issues">
+            @foreach (var issue in Model.Snapshot.TopIssues)
+            {
+                <span class="seo-issue warning">@issue.Code: @issue.Count</span>
+            }
+        </div>
+    }
+</section>
+
+<section class="panel">
+    <h3>Yeni Rank/KPI Gozlemi Ekle</h3>
+    <form method="post" asp-page-handler="AddObservation" asp-route-days="@Model.TrackingDays" class="stack-form">
+        <label>Pazaryeri</label>
+        <select asp-for="MarketplaceName">
+            @foreach (var marketplace in marketplaces)
+            {
+                <option value="@marketplace">@marketplace</option>
+            }
+        </select>
+
+        <label>Anahtar Kelime</label>
+        <input asp-for="Keyword" placeholder="ornek: nova runner kirmizi ayakkabi" required />
+
+        <label>Kaynak Urun Id</label>
+        <input asp-for="SourceProductId" placeholder="opsiyonel" />
+
+        <label>Kaynak Varyant Id</label>
+        <input asp-for="SourceVariantId" placeholder="opsiyonel" />
+
+        <label>Gozlenen Sira</label>
+        <input type="number" asp-for="ObservedRank" min="1" required />
+
+        <label>Impression</label>
+        <input type="number" asp-for="Impressions" min="0" />
+
+        <label>Click</label>
+        <input type="number" asp-for="Clicks" min="0" />
+
+        <label>Order</label>
+        <input type="number" asp-for="Orders" min="0" />
+
+        <label>Revenue</label>
+        <input type="number" asp-for="Revenue" step="0.01" min="0" />
+
+        <label>Ad Spend</label>
+        <input type="number" asp-for="AdSpend" step="0.01" min="0" />
+
+        <label>Gozlem Tarihi (Local)</label>
+        <input type="datetime-local" asp-for="ObservedAtLocal" />
+
+        <label>Not</label>
+        <input asp-for="Note" placeholder="opsiyonel not" />
+
+        <button class="btn-primary" type="submit">Gozlem Kaydet</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h3>Son Gozlemler</h3>
+    @if (!Model.Snapshot.RecentObservations.Any())
+    {
+        <p>Kayit yok.</p>
+    }
+    else
+    {
+        <table class="alias-table">
+            <thead>
+                <tr>
+                    <th>Tarih (UTC)</th>
+                    <th>Pazaryeri</th>
+                    <th>Kelime</th>
+                    <th>Sira</th>
+                    <th>Impression</th>
+                    <th>Click</th>
+                    <th>Order</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var observation in Model.Snapshot.RecentObservations)
+                {
+                    <tr>
+                        <td>@observation.ObservedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@observation.Marketplace</td>
+                        <td>@observation.Keyword</td>
+                        <td>@observation.ObservedRank</td>
+                        <td>@observation.Impressions</td>
+                        <td>@observation.Clicks</td>
+                        <td>@observation.Orders</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>

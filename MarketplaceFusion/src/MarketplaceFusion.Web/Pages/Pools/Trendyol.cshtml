@@ -1,0 +1,79 @@
+@page
+@model MarketplaceFusion.Web.Pages.Pools.TrendyolModel
+@{
+    ViewData["Title"] = "Trendyol Urun Havuzu";
+    var categoryGroups = Model.Products
+        .GroupBy(x => string.IsNullOrWhiteSpace(x.CategoryName) ? "Diger" : x.CategoryName!)
+        .OrderBy(x => x.Key)
+        .ToList();
+}
+
+<h1>Trendyol Urun Havuzu</h1>
+<p>Aktif workspace: <strong>@Model.ActiveWorkspaceName</strong> | Baglanti: <strong>@(Model.IsConnected ? "Hazir" : "Eksik")</strong></p>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="notice">@Model.Message</div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="notice">Trendyol baglantisi basarili olmadan urun cekemezsin. Once API Baglantilari ekranindan Trendyol bilgisini kaydet.</div>
+}
+
+<section class="panel">
+    <div class="actions-row">
+        <form method="post" asp-page-handler="Pull">
+            <button class="btn-primary" type="submit" disabled="@(!Model.IsConnected)">1) Trendyol Urunlerini Cek</button>
+        </form>
+        <a class="btn-ghost" asp-page="/Connections/Index" asp-route-selected="Trendyol">2) Trendyol Baglantisini Duzenle</a>
+        <a class="btn-ghost" asp-page="/ApiProducts/Trendyol">3) Trendyol Islem Ekrani</a>
+    </div>
+    <p class="soft-text">Toplam @Model.Products.Count urun / @Model.VariantCount varyant.</p>
+</section>
+
+@if (!categoryGroups.Any())
+{
+    <section class="panel">
+        <p>Havuz bos. Ilk adim olarak "Trendyol Urunlerini Cek" islemini calistir.</p>
+    </section>
+}
+else
+{
+    @foreach (var category in categoryGroups)
+    {
+        <section class="panel">
+            <h3>Kategori: @category.Key (@category.Count() urun)</h3>
+            <table class="alias-table">
+                <thead>
+                    <tr>
+                        <th>Urun</th>
+                        <th>Dis Urun Id</th>
+                        <th>Varyant</th>
+                        <th>Sku</th>
+                        <th>Barkod</th>
+                        <th>Stok</th>
+                        <th>Fiyat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in category.OrderBy(x => x.Title))
+                    {
+                        @foreach (var variant in product.Variants.OrderBy(x => x.VariantId))
+                        {
+                            <tr>
+                                <td>@product.Title</td>
+                                <td>@product.ExternalProductId</td>
+                                <td>@variant.VariantId</td>
+                                <td>@variant.SellerSku</td>
+                                <td>@variant.Barcode</td>
+                                <td>@variant.Stock</td>
+                                <td>@variant.Price</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </section>
+    }
+}
